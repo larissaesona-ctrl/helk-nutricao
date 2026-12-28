@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelK - Nutrição | CRM & Prontuários Nutricionais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef3ec 0%, #f7f9f5 50%, #e7efe4 100%);
+            min-height: 100vh;
+            color: #243026;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(111, 138, 111, 0.24);
+        }
+        .botanical-frame {
+            border: 1px solid rgba(111, 138, 111, 0.35);
+            box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.72), inset 0 0 0 6px rgba(111, 138, 111, 0.16);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #4f6b52 0%, #68856b 100%);
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(79, 107, 82, 0.22);
+        }
+        .crm-topbar {
+            background: linear-gradient(90deg, #2b3e2f 0%, #3d5642 100%);
+            color: #f4f7f3;
+        }
+        .crm-subnav-active {
+            color: #2b3e2f;
+            border-bottom: 2.5px solid #4f6b52;
+            font-weight: 700;
+        }
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50% { transform: rotate(1.5deg); }
+        }
+        .floral-sway {
+            animation: gentleSway 6s ease-in-out infinite;
+            transform-origin: top left;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; }
+            .glass-card { border: 1px solid #d1dbd0; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- TOAST -->
+    <div id="toast-box" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== TELA DE LOGIN / CADASTRO (MULTI-USUÁRIO) ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <!-- Linhas finas botânicas decorativas -->
+        <svg class="floral-sway pointer-events-none fixed top-0 left-0 w-56 h-56 opacity-55" viewBox="0 0 220 220" fill="none">
+            <path d="M-8,16 C45,32 82,72 118,140" stroke="#6f8a6f" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M36,42 C54,24 76,24 88,34 C72,48 52,52 36,42Z" stroke="#6f8a6f" stroke-width="1" fill="#dfe9dc"/>
+            <path d="M68,78 C92,66 112,74 118,88 C98,98 78,92 68,78Z" stroke="#6f8a6f" stroke-width="1" fill="#d3e0cf"/>
+            <path d="M92,106 C72,110 62,124 66,136 C82,134 94,122 92,106Z" stroke="#6f8a6f" stroke-width="1" fill="#e9f0e6"/>
+        </svg>
+        <svg class="pointer-events-none fixed bottom-0 right-0 w-60 h-60 opacity-45" viewBox="0 0 220 220" fill="none">
+            <path d="M228,204 C175,188 138,148 102,80" stroke="#6f8a6f" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M184,178 C166,196 144,196 132,186 C148,172 168,168 184,178Z" stroke="#6f8a6f" stroke-width="1" fill="#dfe9dc"/>
+            <path d="M152,142 C128,154 108,146 102,132 C122,122 142,128 152,142Z" stroke="#6f8a6f" stroke-width="1" fill="#d3e0cf"/>
+        </svg>
+
+        <div class="glass-card botanical-frame w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-xl relative z-10">
+            <div class="flex flex-col items-center text-center mb-5">
+                <input type="file" id="profile-photo-input" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)">
+                <button type="button" onclick="triggerProfilePhotoUpload()" title="Clique para trocar a logo ou foto"
+                    class="group relative w-24 h-24 rounded-full bg-[#f7f9f5] border border-[#6f8a6f]/40 flex items-center justify-center overflow-hidden shadow-sm hover:border-[#4f6b52] transition mb-3 p-1">
+                    <img id="login-profile-img" src="logo-hk.png" alt="Logo HelK Nutrição"
+                        onerror="this.classList.add('hidden'); document.getElementById('login-flower-placeholder').classList.remove('hidden');"
+                        class="w-full h-full object-contain rounded-full">
+                    <div id="login-flower-placeholder" class="hidden flex flex-col items-center justify-center text-[#557058]">
+                        <i class="fa-solid fa-spa text-2xl"></i>
+                        <span class="text-[9px] font-medium mt-0.5">Logo HK</span>
+                    </div>
+                </button>
+                <h1 class="font-serif-title text-2xl font-semibold text-[#2d4030] tracking-tight">HelK - Nutrição</h1>
+                <p class="text-xs text-[#556b58] mt-0.5">CRM & Prontuários • Acesso Individual</p>
+            </div>
+
+            <!-- Abas Entrar / Criar Conta Separada -->
+            <div class="flex bg-[#eef3ec] p-1 rounded-xl mb-5 text-xs font-semibold">
+                <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg bg-white text-[#2b3e2f] shadow-sm transition">
+                    Entrar
+                </button>
+                <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-[#556b58] hover:text-[#2b3e2f] transition">
+                    Criar Conta Separada
+                </button>
+            </div>
+
+            <!-- Form Login -->
+            <form id="auth-form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail</label>
+                    <input type="email" id="login-user" placeholder="seu@email.com" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#6f8a6f]/30 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4f6b52]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Senha</label>
+                    <input type="password" id="login-pass" placeholder="Sua senha" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#6f8a6f]/30 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4f6b52]">
+                </div>
+                <p id="login-error" class="text-xs text-rose-600 hidden font-medium"></p>
+                <button type="submit" id="btn-login-submit"
+                    class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#4f6b52] to-[#68856b] text-white font-semibold text-sm shadow-md hover:opacity-95 transition">
+                    Entrar no Meu Consultório
+                </button>
+            </form>
+
+            <!-- Form Criar Conta (Acesso Separado) -->
+            <form id="auth-form-register" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+                <p class="text-[11px] text-[#556b58] bg-[#f4f7f3] p-2.5 rounded-xl border border-[#6f8a6f]/20">
+                    Cada conta criada tem login criptografado e seus <strong>próprios pacientes salvos na nuvem, 100% separados</strong> dos outros nutricionistas.
+                </p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da Profissional / Nutri</label>
+                    <input type="text" id="reg-user" placeholder="Ex.: Dra. Ana" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#6f8a6f]/30 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4f6b52]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">E-mail Profissional</label>
+                    <input type="email" id="reg-email" placeholder="ana@nutricao.com.br" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#6f8a6f]/30 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4f6b52]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Crie sua Senha (mín. 6 caracteres)</label>
+                    <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" minlength="6" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#6f8a6f]/30 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4f6b52]">
+                </div>
+                <p id="reg-error" class="text-xs text-rose-600 hidden font-medium"></p>
+                <button type="submit" id="btn-reg-submit"
+                    class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#4f6b52] to-[#68856b] text-white font-semibold text-sm shadow-md hover:opacity-95 transition">
+                    Criar Meu Acesso Separado
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APLICATIVO PRINCIPAL (LAYOUT CRM DOCTOCLIQ + VERDE-SÁLVIA) ==================== -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col">
+
+        <!-- TOPBAR ESTILO DOCTOCLIQ -->
+        <header class="no-print crm-topbar px-4 lg:px-6 h-14 flex items-center justify-between gap-3 shadow-md sticky top-0 z-40">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#f7f9f5] border border-white/25 overflow-hidden flex items-center justify-center p-0.5">
+                    <img id="topbar-profile-img" src="logo-hk.png" alt="Logo HK"
+                        onerror="this.classList.add('hidden'); document.getElementById('topbar-flower-icon').classList.remove('hidden');"
+                        class="w-full h-full object-contain rounded-md">
+                    <i id="topbar-flower-icon" class="hidden fa-solid fa-spa text-[#4f6b52] text-sm"></i>
+                </div>
+                <span class="font-serif-title text-lg font-semibold tracking-tight leading-none">HelK - Nutrição</span>
+            </div>
+
+            <!-- Menu Superior -->
+            <nav class="hidden md:flex items-center gap-1 text-xs h-full">
+                <button type="button" onclick="openMainView('crm')" id="top-nav-crm" class="h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white">
+                    <i class="fa-solid fa-users"></i> Pacientes (CRM)
+                </button>
+                <button type="button" onclick="openMainView('record')" id="top-nav-record" class="h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition">
+                    <i class="fa-regular fa-id-card"></i> Prontuário
+                </button>
+                <button type="button" onclick="openMainView('record'); switchTab(6);" class="h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition">
+                    <i class="fa-solid fa-utensils"></i> Plano Alimentar
+                </button>
+                <button type="button" onclick="openMainView('record'); switchTab(7);" class="h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition">
+                    <i class="fa-solid fa-file-lines"></i> Relatório
+                </button>
+            </nav>
+
+            <!-- Usuário Logado + Ações -->
+            <div class="flex items-center gap-2.5">
+                <span id="active-account-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-white/10 px-2.5 py-1 rounded-full text-[#e7efe4]">
+                    <i class="fa-solid fa-user-check text-emerald-300"></i>
+                    <span id="active-account-name">Dra. Helen</span>
+                </span>
+                <button onclick="saveCurrentAccountData(true)" class="px-3 py-1.5 rounded-lg bg-[#dce7d8] text-[#243026] text-xs font-semibold hover:bg-white transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-floppy-disk"></i> Salvar
+                </button>
+                <button onclick="logout()" title="Trocar conta / Sair" class="p-1.5 rounded-lg text-[#dce7d8] hover:bg-white/10 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== VIEW 1: CRM DE PACIENTES (ESTILO DOCTOCLIQ) ==================== -->
+        <div id="view-crm" class="flex-1 flex flex-col">
+            <!-- Subnav branca -->
+            <div class="bg-white border-b border-[#6f8a6f]/20 px-4 lg:px-6 flex items-center gap-6 text-xs overflow-x-auto">
+                <button type="button" onclick="setCrmFilter('todos')" class="py-3 crm-subnav-active whitespace-nowrap">Pacientes</button>
+                <button type="button" onclick="setCrmFilter('em_andamento')" class="py-3 text-slate-500 hover:text-[#2b3e2f] whitespace-nowrap">Controle de Acompanhamento</button>
+                <button type="button" onclick="setCrmFilter('especiais')" class="py-3 text-slate-500 hover:text-[#2b3e2f] whitespace-nowrap">Gestantes / Lactantes</button>
+                <button type="button" onclick="setCrmFilter('restricoes')" class="py-3 text-slate-500 hover:text-[#2b3e2f] whitespace-nowrap">Com Restrições</button>
+            </div>
+
+            <div class="flex-1 flex flex-col lg:flex-row">
+                <!-- Sidebar esquerda de filtros rápidos -->
+                <aside class="w-full lg:w-60 bg-white/90 border-b lg:border-b-0 lg:border-r border-[#6f8a6f]/20 p-4 space-y-4 shrink-0">
+                    <button type="button" onclick="createNewPatient(true)" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#4f6b52] to-[#68856b] text-white text-xs font-semibold shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Novo Paciente
+                    </button>
+
+                    <div class="space-y-1 text-xs">
+                        <button type="button" onclick="setCrmFilter('todos')" id="crm-filter-todos" class="crm-filter-btn w-full text-left px-3 py-2 rounded-lg bg-[#e7efe4] text-[#2b3e2f] font-semibold flex justify-between items-center">
+                            <span>Todos os pacientes</span>
+                            <span id="crm-count-todos" class="text-[11px] bg-white px-2 py-0.5 rounded-full">0</span>
+                        </button>
+                        <button type="button" onclick="setCrmFilter('em_andamento')" id="crm-filter-em_andamento" class="crm-filter-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-[#f4f7f3] flex justify-between items-center">
+                            <span>Em acompanhamento</span>
+                            <span id="crm-count-em_andamento" class="text-[11px] text-slate-400">0</span>
+                        </button>
+                        <button type="button" onclick="setCrmFilter('especiais')" id="crm-filter-especiais" class="crm-filter-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-[#f4f7f3] flex justify-between items-center">
+                            <span>Gestantes / Lactantes</span>
+                            <span id="crm-count-especiais" class="text-[11px] text-slate-400">0</span>
+                        </button>
+                        <button type="button" onclick="setCrmFilter('restricoes')" id="crm-filter-restricoes" class="crm-filter-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-[#f4f7f3] flex justify-between items-center">
+                            <span>Com restrições</span>
+                            <span id="crm-count-restricoes" class="text-[11px] text-slate-400">0</span>
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Área da Tabela de Pacientes -->
+                <main class="flex-1 p-4 lg:p-6 space-y-4 min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#4f6b52]"></span>
+                            <h2 id="crm-view-title" class="text-sm font-bold text-[#243026]">Todos os pacientes</h2>
+                            <span id="crm-total-label" class="text-xs text-slate-500">0 pacientes</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 sm:w-64">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                                <input type="text" id="crm-search" oninput="renderCrmTable()" placeholder="Buscar paciente..."
+                                    class="w-full pl-8 pr-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white text-xs outline-none focus:ring-2 focus:ring-[#4f6b52]">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-[#2b3e2f] text-[#f4f7f3] uppercase text-[10px] tracking-wider">
+                                        <th class="py-3 px-4">Paciente</th>
+                                        <th class="py-3 px-4">Última Consulta</th>
+                                        <th class="py-3 px-4">Objetivo / Etiqueta</th>
+                                        <th class="py-3 px-4">Peso / IMC</th>
+                                        <th class="py-3 px-4">Progresso da Meta</th>
+                                        <th class="py-3 px-4 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="crm-table-body" class="divide-y divide-[#6f8a6f]/15 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- ==================== VIEW 2: PRONTUÁRIO INDIVIDUAL (7 ABAS) ==================== -->
+        <div id="view-record" class="hidden flex-1 flex flex-col lg:flex-row min-h-0">
+            <!-- Sidebar Esquerda do Prontuário -->
+            <aside class="no-print w-full lg:w-64 shrink-0 glass-card p-4 flex flex-col border-b lg:border-b-0 lg:border-r border-[#6f8a6f]/20 space-y-4">
+                <button type="button" onclick="openMainView('crm')" class="w-full py-2 px-3 rounded-xl bg-[#eef3ec] text-[#2b3e2f] text-xs font-semibold hover:bg-[#dce7d8] transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Voltar p/ Lista CRM
+                </button>
+
+                <div class="space-y-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-[#556b58] px-1 mb-1">Seções do Prontuário</div>
+                    <nav class="flex flex-col gap-1">
+                        <button type="button" onclick="switchTab(1)" id="tab-btn-1" class="tab-btn tab-active w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#eef3ec] transition flex items-center gap-2">
+                            <i class="fa-regular fa-id-card w-4 text-center"></i> 1. Ficha & Anamnese
+                        </button>
+                        <button type="button" onclick="switchTab(2)" id="tab-btn-2" class="tab-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#eef3ec] transition flex items-center gap-2">
+                            <i class="fa-solid fa-ruler-horizontal w-4 text-center"></i> 2. Medidas Corporais
+                        </button>
+                        <button type="button" onclick="switchTab(3)" id="tab-btn-3" class="tab-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#eef3ec] transition flex items-center gap-2">
+                            <i class="fa-solid fa-vial w-4 text-center"></i> 3. Exames Clínicos
+                        </button>
+                        <button type="button" onclick="switchTab(4)" id="tab-btn-4" class="tab-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#eef3ec] transition flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i> 4. Recordatório 24h
+                        </button>
+                        <button type="button" onclick="switchTab(5)" id="tab-btn-5" class="tab-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#eef3ec] transition flex items-center gap-2">
+                            <i class="fa-solid fa-calculator w-4 text-center"></i> 5. IMC, GET & Metas
+                        </button>
+                        <button type="button" onclick="switchTab(6)" id="tab-btn-6" class="tab-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#eef3ec] transition flex items-center gap-2">
+                            <i class="fa-solid fa-utensils w-4 text-center"></i> 6. Plano Alimentar
+                        </button>
+                        <button type="button" onclick="switchTab(7)" id="tab-btn-7" class="tab-btn w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#eef3ec] transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-lines w-4 text-center"></i> 7. Relatório PDF
+                        </button>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Conteúdo do Prontuário -->
+            <main class="flex-1 p-4 lg:p-6 max-w-5xl mx-auto w-full space-y-5 min-w-0">
+                <!-- Card flutuante de resumo do paciente -->
+                <header class="no-print glass-card rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="header-patient-avatar" class="w-11 h-11 rounded-full bg-[#e7efe4] text-[#2b3e2f] font-bold flex items-center justify-center border border-[#6f8a6f]/40 text-sm">MV</div>
+                        <div>
+                            <h1 id="active-patient-title" class="font-serif-title text-xl font-semibold text-[#243026]">Paciente</h1>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px]">
+                                <span id="pill-condicao" class="px-2 py-0.5 rounded-full bg-[#eef3ec] text-[#3d5642] font-semibold">Padrão</span>
+                                <span id="pill-restricao" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hidden"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-3 py-1.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/25 text-[#2d4030]">
+                            <strong id="crm-pill-peso">0,0 kg</strong>
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-[#eef6f0] border border-emerald-200 text-emerald-800">
+                            IMC <strong id="crm-pill-imc">0,00</strong>
+                        </span>
+                        <span class="px-3 py-1.5 rounded-xl bg-[#f9f5ee] border border-amber-200 text-amber-800">
+                            VET <strong id="crm-pill-vet">0</strong> kcal
+                        </span>
+                    </div>
+                </header>
+
+                <!-- ABA 1: FICHA & ANAMNESE -->
+                <section id="tab-1" class="tab-panel space-y-5">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide flex items-center gap-2">
+                            <i class="fa-regular fa-id-card"></i> Dados Pessoais & Clínicos
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                            <div class="md:col-span-2">
+                                <label class="block font-semibold text-slate-600 mb-1">Nome Completo</label>
+                                <input id="p-nome" type="text" oninput="updateField('nome', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Sexo Biológico</label>
+                                <select id="p-sexo" onchange="updateField('sexo', this.value); recalcAll();" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <option value="F">Feminino</option>
+                                    <option value="M">Masculino</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Idade (anos)</label>
+                                <input id="p-idade" type="number" oninput="updateField('idade', parseInt(this.value)||0); recalcAll();" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Condição Especial</label>
+                                <select id="p-condicao" onchange="updateField('condicao', this.value); recalcAll();" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <option value="nenhuma">Padrão</option>
+                                    <option value="gestante">Gestante</option>
+                                    <option value="lactante">Lactante</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Data da Consulta</label>
+                                <input id="p-data" type="date" onchange="updateField('ultimaConsulta', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Peso Atual (kg)</label>
+                                <input id="p-peso" type="number" step="0.1" oninput="updateField('peso', parseFloat(this.value)||0); recalcAll();" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Altura (cm)</label>
+                                <input id="p-altura" type="number" step="0.5" oninput="updateField('altura', parseFloat(this.value)||0); recalcAll();" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Objetivo Principal</label>
+                                <input id="p-objetivo" type="text" oninput="updateField('objetivo', this.value)" placeholder="Ex.: Emagrecimento" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block font-semibold text-slate-600 mb-1">Restrições / Alergias Alimentares</label>
+                                <input id="p-restricoes" type="text" oninput="updateField('restricoes', this.value)" placeholder="Ex.: Sem lactose, alergia a frutos do mar" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block font-semibold text-slate-600 mb-1">Observações / Anamnese</label>
+                                <textarea id="p-obs" rows="3" oninput="updateField('obs', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ABA 2: MEDIDAS CORPORAIS -->
+                <section id="tab-2" class="tab-panel hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Circunferências (cm)</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-xs">
+                            <div><label class="block font-semibold text-slate-600 mb-1">Cintura</label><input id="m-cintura" type="number" step="0.1" oninput="updateMeasure('cintura', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Quadril</label><input id="m-quadril" type="number" step="0.1" oninput="updateMeasure('quadril', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Abdômen</label><input id="m-abdomen" type="number" step="0.1" oninput="updateMeasure('abdomen', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Braço</label><input id="m-braco" type="number" step="0.1" oninput="updateMeasure('braco', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Coxa</label><input id="m-coxa" type="number" step="0.1" oninput="updateMeasure('coxa', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Panturrilha</label><input id="m-panturrilha" type="number" step="0.1" oninput="updateMeasure('panturrilha', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                        </div>
+                        <p class="text-xs text-slate-600 pt-2">Relação Cintura/Quadril (RCQ): <strong id="res-rcq" class="text-[#2b3e2f]">—</strong></p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Dobras Cutâneas (mm)</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-xs">
+                            <div><label class="block font-semibold text-slate-600 mb-1">Tricipital</label><input id="d-tricipital" type="number" step="0.1" oninput="updateSkinfold('tricipital', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Bicipital</label><input id="d-bicipital" type="number" step="0.1" oninput="updateSkinfold('bicipital', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Subescapular</label><input id="d-subescapular" type="number" step="0.1" oninput="updateSkinfold('subescapular', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Supra-ilíaca</label><input id="d-suprailiaca" type="number" step="0.1" oninput="updateSkinfold('suprailiaca', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Abdominal</label><input id="d-abdominal" type="number" step="0.1" oninput="updateSkinfold('abdominal', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                            <div><label class="block font-semibold text-slate-600 mb-1">Coxa</label><input id="d-coxa" type="number" step="0.1" oninput="updateSkinfold('coxa', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></div>
+                        </div>
+                        <p class="text-xs text-slate-600 pt-2">Soma das Dobras: <strong id="res-dobras-soma" class="text-[#2b3e2f]">0.0 mm</strong></p>
+                    </div>
+                </section>
+
+                <!-- ABA 3: EXAMES CLÍNICOS -->
+                <section id="tab-3" class="tab-panel hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Exames Laboratoriais</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
+                            <input id="exam-name" type="text" placeholder="Ex.: Glicemia" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="exam-value" type="text" placeholder="Resultado (ex.: 88 mg/dL)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="exam-ref" type="text" placeholder="Referência (ex.: 70-99)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <button type="button" onclick="addExam()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
+                        </div>
+                        <div id="exams-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 4: RECORDATÓRIO 24H -->
+                <section id="tab-4" class="tab-panel hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Recordatório Alimentar 24h</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
+                            <select id="rec-meal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <option>Café da Manhã</option><option>Lanche da Manhã</option><option>Almoço</option><option>Lanche da Tarde</option><option>Jantar</option><option>Ceia</option>
+                            </select>
+                            <input id="rec-food" type="text" placeholder="Alimento" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="rec-qty" type="text" placeholder="Quantidade" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <button type="button" onclick="addRecall()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
+                        </div>
+                        <div id="recall-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 5: IMC, GET & METAS -->
+                <section id="tab-5" class="tab-panel hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                        <div class="glass-card rounded-2xl p-5 space-y-1">
+                            <span class="text-slate-500 font-semibold">IMC Atual</span>
+                            <div id="res-imc" class="text-2xl font-extrabold text-[#2b3e2f]">0.00</div>
+                            <span id="res-imc-class" class="text-[11px] font-semibold text-[#4f6b52]">—</span>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 space-y-1">
+                            <span class="text-slate-500 font-semibold">Meta Hídrica (35 ml/kg)</span>
+                            <div id="res-agua-litros" class="text-2xl font-extrabold text-[#2b3e2f]">0.00 L/dia</div>
+                            <span id="res-agua-ml" class="text-[11px] text-slate-500">0 ml/dia</span>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 space-y-1">
+                            <span class="text-slate-500 font-semibold">VET (Meta Calórica)</span>
+                            <div class="text-2xl font-extrabold text-[#2b3e2f]"><span id="res-vet">0</span> kcal</div>
+                            <span class="text-[11px] text-slate-500">GET: <strong id="res-get">0</strong> | Déficit: <strong id="res-deficit">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 space-y-4 text-xs">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase">Parâmetros de Cálculo</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Fator Atividade (NAF)</label>
+                                <select id="calc-naf" onchange="recalcAll()" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <option value="1.2">Sedentário (1.2)</option>
+                                    <option value="1.375" selected>Levemente ativo (1.375)</option>
+                                    <option value="1.55">Moderadamente ativo (1.55)</option>
+                                    <option value="1.725">Muito ativo (1.725)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Déficit / Superávit (kcal)</label>
+                                <input id="calc-deficit" type="number" value="500" oninput="recalcAll()" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">IMC Alvo (Meta de Peso)</label>
+                                <input id="target-imc" type="number" step="0.5" value="24" oninput="recalcAll()" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <span class="text-[11px] text-slate-500 block mt-1">Peso Alvo: <strong id="res-peso-alvo">0 kg</strong></span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 pt-2">
+                            <div class="p-3 rounded-xl bg-[#f4f7f3]">
+                                <label class="font-semibold text-slate-600 block mb-1">CHO (%)</label>
+                                <input id="macro-cho" type="number" value="50" oninput="recalcAll()" class="w-full px-2 py-1 rounded border border-[#6f8a6f]/25 bg-white mb-1">
+                                <strong id="res-cho-g" class="text-[#2b3e2f]">0 g</strong>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[#f4f7f3]">
+                                <label class="font-semibold text-slate-600 block mb-1">PTN (%)</label>
+                                <input id="macro-ptn" type="number" value="20" oninput="recalcAll()" class="w-full px-2 py-1 rounded border border-[#6f8a6f]/25 bg-white mb-1">
+                                <strong id="res-ptn-g" class="text-[#2b3e2f]">0 g</strong>
+                            </div>
+                            <div class="p-3 rounded-xl bg-[#f4f7f3]">
+                                <label class="font-semibold text-slate-600 block mb-1">LIP (%)</label>
+                                <input id="macro-lip" type="number" value="30" oninput="recalcAll()" class="w-full px-2 py-1 rounded border border-[#6f8a6f]/25 bg-white mb-1">
+                                <strong id="res-lip-g" class="text-[#2b3e2f]">0 g</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ABA 6: PLANO ALIMENTAR -->
+                <section id="tab-6" class="tab-panel hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Plano Alimentar</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs no-print">
+                            <select id="diet-meal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <option>Café da Manhã</option><option>Lanche da Manhã</option><option>Almoço</option><option>Lanche da Tarde</option><option>Jantar</option><option>Ceia</option>
+                            </select>
+                            <input id="diet-item" type="text" placeholder="Ex.: 2 ovos + 1 fatia pão integral" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="diet-kcal" type="number" placeholder="kcal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <button type="button" onclick="addDietItem()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
+                        </div>
+                        <div id="diet-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 7: RELATÓRIO PDF -->
+                <section id="tab-7" class="tab-panel hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <div class="flex justify-between items-start border-b border-[#6f8a6f]/20 pb-3">
+                            <div>
+                                <h2 class="font-serif-title text-xl font-semibold text-[#2b3e2f]" id="rep-owner">HelK - Nutrição</h2>
+                                <p class="text-xs text-slate-500">Relatório Nutricional do Paciente</p>
+                            </div>
+                            <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-[#4f6b52] text-white text-xs font-semibold hover:opacity-95 flex items-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> Imprimir / Salvar PDF
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">Paciente</span><strong id="rep-nome">—</strong></div>
+                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">Peso</span><strong id="rep-peso">0 kg</strong></div>
+                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">IMC</span><strong id="rep-imc">0.00</strong></div>
+                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">Meta Calórica / Água</span><strong><span id="rep-vet">0 kcal</span> • <span id="rep-agua">0 L</span></strong></div>
+                        </div>
+                        <div class="pt-2">
+                            <h4 class="text-xs font-bold uppercase text-[#4f6b52] mb-2">Resumo do Plano Alimentar</h4>
+                            <div id="rep-diet-summary" class="space-y-2 text-xs"></div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT FIREBASE AUTH + FIRESTORE ISOLADO ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            updateProfile,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            collection,
+            onSnapshot,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'helk-nutricao-app';
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyCXMqKQUCyupUZx-fLabOovLwPGxqWNSSF",
+            authDomain: "helk---nutri.firebaseapp.com",
+            projectId: "helk---nutri",
+            storageBucket: "helk---nutri.firebasestorage.app",
+            messagingSenderId: "404081981116",
+            appId: "1:404081981116:web:a46326262df2707ece42b9",
+            measurementId: "G-523106LC3C"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : defaultFirebaseConfig;
+
+        const fbApp = initializeApp(firebaseConfig);
+        const auth = getAuth(fbApp);
+        const db = getFirestore(fbApp);
+
+        let unsubscribePatients = null;
+        let currentAccount = null; // { uid, user, email }
+        let patients = [];
+        let activePatientId = null;
+        let currentCrmFilter = 'todos';
+
+        function getPatientsColRef(uid) {
+            return collection(db, 'artifacts', appId, 'users', uid, 'patients');
+        }
+
+        function listenUserPatients(uid) {
+            if (!db || !uid) return;
+            if (unsubscribePatients) unsubscribePatients();
+
+            unsubscribePatients = onSnapshot(
+                getPatientsColRef(uid),
+                (snapshot) => {
+                    patients = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    patients.sort((a, b) => (b.ultimaConsulta || '').localeCompare(a.ultimaConsulta || ''));
+                    if (patients.length > 0 && !patients.some(p => p.id === activePatientId)) {
+                        activePatientId = patients[0].id;
+                    }
+                    renderCrmTable();
+                    if (!document.getElementById('view-record').classList.contains('hidden')) {
+                        renderActivePatient();
+                    }
+                },
+                (err) => {
+                    console.error('Erro ao sincronizar pacientes:', err);
+                    showToast('Erro de permissão no banco de dados.');
+                }
+            );
+        }
+
+        async function savePatientToCloud(patientObj, notify = false) {
+            if (!currentAccount?.uid || !db || !patientObj?.id) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', patientObj.id);
+                await setDoc(ref, patientObj, { merge: true });
+                if (notify) showToast('Dados salvos na nuvem!');
+            } catch (err) {
+                console.error('Erro ao salvar paciente:', err);
+                showToast('Não foi possível salvar agora.');
+            }
+        }
+
+        window.saveCurrentAccountData = async function(notify = false) {
+            const p = getPatient();
+            if (p) {
+                await savePatientToCloud(p, notify);
+            } else if (notify) {
+                showToast('Nenhum paciente selecionado.');
+            }
+        };
+
+        window.showToast = function(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'px-4 py-2.5 rounded-xl bg-[#2b3e2f] text-white text-xs font-semibold shadow-lg';
+            el.innerText = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 2500);
+        };
+
+        window.switchAuthTab = function(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('auth-form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('auth-form-register').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-tab-login').className = isLogin
+                ? 'flex-1 py-2 rounded-lg bg-white text-[#2b3e2f] shadow-sm transition'
+                : 'flex-1 py-2 rounded-lg text-[#556b58] hover:text-[#2b3e2f] transition';
+            document.getElementById('auth-tab-register').className = !isLogin
+                ? 'flex-1 py-2 rounded-lg bg-white text-[#2b3e2f] shadow-sm transition'
+                : 'flex-1 py-2 rounded-lg text-[#556b58] hover:text-[#2b3e2f] transition';
+        };
+
+        window.handleLogin = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value;
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('btn-login-submit');
+            errEl.classList.add('hidden');
+
+            try {
+                btn.disabled = true;
+                btn.innerText = 'Entrando...';
+                const cred = await signInWithEmailAndPassword(auth, email, pass);
+                currentAccount = {
+                    uid: cred.user.uid,
+                    user: cred.user.displayName || email.split('@')[0],
+                    email: cred.user.email
+                };
+                enterApp();
+            } catch (err) {
+                errEl.innerText = 'E-mail ou senha incorretos.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Entrar no Meu Consultório';
+            }
+        };
+
+        window.handleRegister = async function(e) {
+            e.preventDefault();
+            const user = document.getElementById('reg-user').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-pass').value;
+            const errEl = document.getElementById('reg-error');
+            const btn = document.getElementById('btn-reg-submit');
+            errEl.classList.add('hidden');
+
+            if (pass.length < 6) {
+                errEl.innerText = 'A senha precisa ter pelo menos 6 caracteres.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                btn.disabled = true;
+                btn.innerText = 'Criando conta...';
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                await updateProfile(cred.user, { displayName: user });
+                currentAccount = {
+                    uid: cred.user.uid,
+                    user,
+                    email: cred.user.email
+                };
+                showToast(`Conta criada para ${user}!`);
+                enterApp();
+            } catch (err) {
+                errEl.innerText = err.code === 'auth/email-already-in-use'
+                    ? 'Este e-mail já está cadastrado. Vá na aba Entrar.'
+                    : 'Não foi possível criar a conta. Verifique os dados.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Criar Meu Acesso Separado';
+            }
+        };
+
+        function enterApp() {
+            document.getElementById('active-account-name').innerText = currentAccount.user;
+            document.getElementById('rep-owner').innerText = `HelK - Nutrição • ${currentAccount.user}`;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            listenUserPatients(currentAccount.uid);
+            openMainView('crm');
+        }
+
+        window.logout = async function() {
+            if (unsubscribePatients) { unsubscribePatients(); unsubscribePatients = null; }
+            await signOut(auth).catch(() => {});
+            currentAccount = null;
+            patients = [];
+            activePatientId = null;
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && !currentAccount) {
+                currentAccount = {
+                    uid: user.uid,
+                    user: user.displayName || user.email?.split('@')[0] || 'Nutricionista',
+                    email: user.email || ''
+                };
+                enterApp();
+            }
+        });
+
+        window.triggerProfilePhotoUpload = function() {
+            document.getElementById('profile-photo-input')?.click();
+        };
+
+        window.handleProfilePhotoUpload = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const src = e.target.result;
+                ['login-profile-img', 'topbar-profile-img'].forEach(id => {
+                    const img = document.getElementById(id);
+                    if (img) { img.src = src; img.classList.remove('hidden'); }
+                });
+                document.getElementById('login-flower-placeholder')?.classList.add('hidden');
+                document.getElementById('topbar-flower-icon')?.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.openMainView = function(view) {
+            const isCrm = view === 'crm';
+            document.getElementById('view-crm').classList.toggle('hidden', !isCrm);
+            document.getElementById('view-record').classList.toggle('hidden', isCrm);
+            document.getElementById('top-nav-crm').className = isCrm
+                ? 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white'
+                : 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition';
+            document.getElementById('top-nav-record').className = !isCrm
+                ? 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white'
+                : 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition';
+            if (isCrm) renderCrmTable();
+            else renderActivePatient();
+        };
+
+        window.setCrmFilter = function(filter) {
+            currentCrmFilter = filter;
+            const titles = {
+                todos: 'Todos os pacientes',
+                em_andamento: 'Em acompanhamento',
+                especiais: 'Gestantes / Lactantes',
+                restricoes: 'Com restrições'
+            };
+            document.querySelectorAll('.crm-filter-btn').forEach(btn => {
+                btn.className = 'crm-filter-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-[#f4f7f3] flex justify-between items-center';
+            });
+            const activeBtn = document.getElementById(`crm-filter-${filter}`);
+            if (activeBtn) {
+                activeBtn.className = 'crm-filter-btn w-full text-left px-3 py-2 rounded-lg bg-[#e7efe4] text-[#2b3e2f] font-semibold flex justify-between items-center';
+            }
+            document.getElementById('crm-view-title').innerText = titles[filter] || 'Pacientes';
+            renderCrmTable();
+        };
+
+        window.renderCrmTable = function() {
+            const q = (document.getElementById('crm-search')?.value || '').toLowerCase().trim();
+            document.getElementById('crm-count-todos').innerText = patients.length;
+            document.getElementById('crm-count-em_andamento').innerText = patients.filter(p => (p.objetivo || '').length > 0).length;
+            document.getElementById('crm-count-especiais').innerText = patients.filter(p => p.condicao === 'gestante' || p.condicao === 'lactante').length;
+            document.getElementById('crm-count-restricoes').innerText = patients.filter(p => (p.restricoes || '').trim().length > 0).length;
+
+            let list = patients.filter(p => {
+                if (currentCrmFilter === 'especiais' && p.condicao !== 'gestante' && p.condicao !== 'lactante') return false;
+                if (currentCrmFilter === 'restricoes' && !(p.restricoes || '').trim()) return false;
+                if (q && !(p.nome || '').toLowerCase().includes(q) && !(p.objetivo || '').toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            document.getElementById('crm-total-label').innerText = `${list.length} paciente(s)`;
+            const tbody = document.getElementById('crm-table-body');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Nenhum paciente encontrado nesta conta. Clique em <strong>+ Novo Paciente</strong> para começar.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(p => {
+                const hM = (p.altura || 170) / 100;
+                const imc = p.peso ? (p.peso / (hM * hM)).toFixed(1) : '0.0';
+                const initials = (p.nome || 'P').split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
+                const dateDisplay = p.ultimaConsulta ? p.ultimaConsulta.split('-').reverse().join('/') : '—';
+                const progress = Math.min(100, Math.max(20, Math.round(100 - Math.abs(parseFloat(imc) - 24) * 4)));
+                return `
+                    <tr class="hover:bg-[#f7f9f5] transition">
+                        <td class="py-3 px-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-[#e7efe4] text-[#2b3e2f] font-bold flex items-center justify-center text-[11px] shrink-0">${initials}</div>
+                                <div>
+                                    <div class="font-semibold text-[#243026]">${p.nome}</div>
+                                    <div class="text-[10px] text-slate-500">${p.idade || 0} anos • ${p.sexo === 'F' ? 'Fem.' : 'Masc.'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">${dateDisplay}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e7efe4] text-[#2b3e2f]">${p.objetivo || 'Acompanhamento'}</span>
+                            ${p.restricoes ? `<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${p.restricoes}</span>` : ''}
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-[#243026]">${(p.peso || 0).toFixed(1)} kg</div>
+                            <div class="text-[10px] text-slate-500">IMC ${imc}</div>
+                        </td>
+                        <td class="py-3 px-4 w-36">
+                            <div class="w-full h-2 bg-[#e7efe4] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#4f6b52] rounded-full" style="width:${progress}%"></div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button type="button" onclick="openPatientRecord('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#4f6b52] text-white font-semibold hover:opacity-90 mr-1">Abrir</button>
+                            <button type="button" onclick="deletePatient('${p.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.createNewPatient = async function(openImmediately = false) {
+            const p = {
+                id: 'p_' + Date.now(), nome: 'Novo Paciente', sexo: 'F', idade: 30, condicao: 'nenhuma',
+                peso: 65, altura: 165, objetivo: 'Reeducação alimentar', restricoes: '',
+                obs: '', ultimaConsulta: new Date().toISOString().split('T')[0],
+                medidas: {}, dobras: {}, exams: [], recall: [], diet: []
+            };
+            patients.unshift(p);
+            activePatientId = p.id;
+            await savePatientToCloud(p, false);
+            if (openImmediately) openPatientRecord(p.id);
+            else renderCrmTable();
+        };
+
+        window.openPatientRecord = function(id) {
+            activePatientId = id;
+            openMainView('record');
+            switchTab(1);
+        };
+
+        window.deletePatient = async function(id) {
+            patients = patients.filter(p => p.id !== id);
+            if (activePatientId === id) activePatientId = patients[0]?.id || null;
+            if (currentAccount?.uid && db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', id)).catch(() => {});
+            }
+            renderCrmTable();
+        };
+
+        window.getPatient = function() {
+            return patients.find(p => p.id === activePatientId) || patients[0] || null;
+        };
+
+        window.switchTab = function(n) {
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById(`tab-${i}`)?.classList.toggle('hidden', i !== n);
+                document.getElementById(`tab-btn-${i}`)?.classList.toggle('tab-active', i === n);
+            }
+        };
+
+        window.renderActivePatient = function() {
+            const p = getPatient();
+            if (!p) return;
+            document.getElementById('active-patient-title').innerText = p.nome;
+            document.getElementById('rep-nome').innerText = p.nome;
+            document.getElementById('header-patient-avatar').innerText = (p.nome || 'P').split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
+            document.getElementById('pill-condicao').innerText = p.condicao === 'gestante' ? 'Gestante' : p.condicao === 'lactante' ? 'Lactante' : 'Padrão';
+            const pillRest = document.getElementById('pill-restricao');
+            if (p.restricoes) { pillRest.innerText = p.restricoes; pillRest.classList.remove('hidden'); }
+            else pillRest.classList.add('hidden');
+
+            document.getElementById('p-nome').value = p.nome || '';
+            document.getElementById('p-sexo').value = p.sexo || 'M';
+            document.getElementById('p-idade').value = p.idade || 0;
+            document.getElementById('p-condicao').value = p.condicao || 'nenhuma';
+            document.getElementById('p-peso').value = p.peso || 0;
+            document.getElementById('p-altura').value = p.altura || 0;
+            document.getElementById('p-data').value = p.ultimaConsulta || '';
+            document.getElementById('p-objetivo').value = p.objetivo || '';
+            document.getElementById('p-restricoes').value = p.restricoes || '';
+            document.getElementById('p-obs').value = p.obs || '';
+
+            ['cintura', 'quadril', 'abdomen', 'braco', 'coxa', 'panturrilha'].forEach(k => {
+                document.getElementById(`m-${k}`).value = p.medidas?.[k] || '';
+            });
+            ['tricipital', 'bicipital', 'subescapular', 'suprailiaca', 'abdominal', 'coxa'].forEach(k => {
+                document.getElementById(`d-${k}`).value = p.dobras?.[k] || '';
+            });
+
+            renderExams(); renderRecall(); renderDiet(); recalcAll();
+        };
+
+        window.updateField = function(field, val) {
+            const p = getPatient(); if (!p) return;
+            p[field] = val;
+            savePatientToCloud(p, false);
+            if (field === 'nome') {
+                document.getElementById('active-patient-title').innerText = val;
+                document.getElementById('rep-nome').innerText = val;
+            }
+        };
+        window.updateMeasure = function(k, val) {
+            const p = getPatient(); if (!p) return;
+            p.medidas = p.medidas || {}; p.medidas[k] = parseFloat(val) || 0;
+            savePatientToCloud(p, false); recalcAll();
+        };
+        window.updateSkinfold = function(k, val) {
+            const p = getPatient(); if (!p) return;
+            p.dobras = p.dobras || {}; p.dobras[k] = parseFloat(val) || 0;
+            savePatientToCloud(p, false); recalcAll();
+        };
+
+        window.recalcAll = function() {
+            const p = getPatient(); if (!p) return;
+            const peso = parseFloat(p.peso) || 0;
+            const altCm = parseFloat(p.altura) || 0;
+            const altM = altCm / 100;
+            const imc = altM > 0 ? peso / (altM * altM) : 0;
+
+            document.getElementById('res-imc').innerText = imc.toFixed(2);
+            document.getElementById('crm-pill-imc').innerText = imc.toFixed(2);
+            document.getElementById('rep-imc').innerText = imc.toFixed(2);
+            document.getElementById('crm-pill-peso').innerText = `${peso.toFixed(1)} kg`;
+            document.getElementById('rep-peso').innerText = `${peso.toFixed(1)} kg`;
+
+            let imcClass = 'Eutrofia';
+            if (imc < 18.5) imcClass = 'Baixo peso';
+            else if (imc >= 25 && imc < 30) imcClass = 'Sobrepeso';
+            else if (imc >= 30) imcClass = 'Obesidade';
+            document.getElementById('res-imc-class').innerText = imcClass;
+
+            const waterMl = peso * 35;
+            document.getElementById('res-agua-ml').innerText = `${Math.round(waterMl)} ml/dia`;
+            document.getElementById('res-agua-litros').innerText = `${(waterMl / 1000).toFixed(2)} L/dia`;
+            document.getElementById('rep-agua').innerText = `${(waterMl / 1000).toFixed(2)} L`;
+
+            const cin = p.medidas?.cintura || 0;
+            const quad = p.medidas?.quadril || 0;
+            document.getElementById('res-rcq').innerText = quad > 0 ? (cin / quad).toFixed(2) : '—';
+            const sumDobras = Object.values(p.dobras || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
+            document.getElementById('res-dobras-soma').innerText = `${sumDobras.toFixed(1)} mm`;
+
+            const tmb = p.sexo === 'M'
+                ? (10 * peso) + (6.25 * altCm) - (5 * (p.idade || 0)) + 5
+                : (10 * peso) + (6.25 * altCm) - (5 * (p.idade || 0)) - 161;
+            const naf = parseFloat(document.getElementById('calc-naf')?.value) || 1.25;
+            const get = tmb * naf;
+            const deficit = parseFloat(document.getElementById('calc-deficit')?.value) || 0;
+            const vet = Math.max(800, get - deficit);
+
+            document.getElementById('res-get').innerText = Math.round(get);
+            document.getElementById('res-deficit').innerText = Math.round(deficit);
+            document.getElementById('res-vet').innerText = Math.round(vet);
+            document.getElementById('crm-pill-vet').innerText = Math.round(vet);
+            document.getElementById('rep-vet').innerText = `${Math.round(vet)} kcal`;
+
+            const choP = parseFloat(document.getElementById('macro-cho')?.value) || 50;
+            const ptnP = parseFloat(document.getElementById('macro-ptn')?.value) || 20;
+            const lipP = parseFloat(document.getElementById('macro-lip')?.value) || 30;
+            document.getElementById('res-cho-g').innerText = `${((vet * choP / 100) / 4).toFixed(1)} g`;
+            document.getElementById('res-ptn-g').innerText = `${((vet * ptnP / 100) / 4).toFixed(1)} g`;
+            document.getElementById('res-lip-g').innerText = `${((vet * lipP / 100) / 9).toFixed(1)} g`;
+
+            const targetImc = parseFloat(document.getElementById('target-imc')?.value) || 25;
+            document.getElementById('res-peso-alvo').innerText = `${(targetImc * altM * altM).toFixed(1)} kg`;
+        };
+
+        window.addExam = function() {
+            const p = getPatient(); if (!p) return;
+            const name = document.getElementById('exam-name').value.trim();
+            const val = document.getElementById('exam-value').value.trim();
+            const ref = document.getElementById('exam-ref').value.trim();
+            if (!name) return;
+            p.exams = p.exams || []; p.exams.push({ name, val, ref });
+            document.getElementById('exam-name').value = '';
+            document.getElementById('exam-value').value = '';
+            document.getElementById('exam-ref').value = '';
+            savePatientToCloud(p, false); renderExams();
+        };
+        window.renderExams = function() {
+            const p = getPatient(); if (!p) return;
+            document.getElementById('exams-list').innerHTML = (p.exams || []).map((ex, i) => `
+                <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
+                    <div><strong>${ex.name}</strong>: ${ex.val} <span class="text-slate-400">(Ref: ${ex.ref || '—'})</span></div>
+                    <button onclick="getPatient().exams.splice(${i},1);saveCurrentAccountData(false);renderExams();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        };
+
+        window.addRecall = function() {
+            const p = getPatient(); if (!p) return;
+            const meal = document.getElementById('rec-meal').value;
+            const food = document.getElementById('rec-food').value.trim();
+            const qty = document.getElementById('rec-qty').value.trim();
+            if (!food) return;
+            p.recall = p.recall || []; p.recall.push({ meal, food, qty });
+            document.getElementById('rec-food').value = '';
+            document.getElementById('rec-qty').value = '';
+            savePatientToCloud(p, false); renderRecall();
+        };
+        window.renderRecall = function() {
+            const p = getPatient(); if (!p) return;
+            document.getElementById('recall-list').innerHTML = (p.recall || []).map((r, i) => `
+                <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
+                    <div><strong>${r.meal}</strong> — ${r.food} (${r.qty || '—'})</div>
+                    <button onclick="getPatient().recall.splice(${i},1);saveCurrentAccountData(false);renderRecall();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        };
+
+        window.addDietItem = function() {
+            const p = getPatient(); if (!p) return;
+            const meal = document.getElementById('diet-meal').value;
+            const item = document.getElementById('diet-item').value.trim();
+            const kcal = parseFloat(document.getElementById('diet-kcal').value) || 0;
+            if (!item) return;
+            p.diet = p.diet || []; p.diet.push({ meal, item, kcal });
+            document.getElementById('diet-item').value = '';
+            savePatientToCloud(p, false); renderDiet();
+        };
+        window.renderDiet = function() {
+            const p = getPatient(); if (!p) return;
+            const html = (p.diet || []).map((d, i) => `
+                <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
+                    <div><strong>${d.meal}:</strong> ${d.item} <span class="text-[#4f6b52] font-semibold">(${d.kcal} kcal)</span></div>
+                    <button onclick="getPatient().diet.splice(${i},1);saveCurrentAccountData(false);renderDiet();" class="text-slate-400 hover:text-rose-600 no-print"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+            document.getElementById('diet-list').innerHTML = html || '<p class="text-slate-400">Nenhum item adicionado ainda.</p>';
+            document.getElementById('rep-diet-summary').innerHTML = html || '<p class="text-slate-400">Plano alimentar vazio.</p>';
+        };
+    </script>
+</body>
+</html>
