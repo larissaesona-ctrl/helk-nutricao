@@ -730,21 +730,21 @@
             const filter = document.getElementById('admin-person-filter')?.value || 'TODOS';
             if (!box) return;
             const list = filter === 'TODOS'
-                ? patients
-                : patients.filter(p => (p.ownerName || currentAccount?.user || '') === filter);
-            if (list.length === 0) {
-                box.innerHTML = `<p class="text-slate-400">Nenhum paciente carregado para este filtro. Se você entrou direto sem login, faça login para carregar os pacientes da conta.</p>`;
-                return;
-            }
-            box.innerHTML = list.map(p => `
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
-                    <div>
-                        <strong class="text-[#243026]">${p.nome}</strong>
-                        <span class="block text-[10px] text-slate-500">Profissional: ${p.ownerName || currentAccount?.user || '—'} • ${p.objetivo || 'Acompanhamento'}</span>
-                    </div>
-                    <button type="button" onclick="openPatientRecord('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#4f6b52] text-white font-semibold hover:opacity-90">Ver</button>
-                </div>
-            `).join('');
+        window.openAdminModal = function() {
+            const modal = document.getElementById('admin-auth-modal');
+            const input = document.getElementById('admin-passcode-input');
+            const err = document.getElementById('admin-auth-error');
+            if (err) err.classList.add('hidden');
+            if (input) input.value = '';
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => input?.focus(), 50);
+        };
+
+        window.closeAdminModal = function() {
+            const modal = document.getElementById('admin-auth-modal');
+            const err = document.getElementById('admin-auth-error');
+            if (err) err.classList.add('hidden');
+            if (modal) modal.classList.add('hidden');
         };
 
         window.verifyAdminPasscode = function() {
