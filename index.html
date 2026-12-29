@@ -1650,6 +1650,9 @@
             setTxt('tbl-ptn-gkg', `${(safePeso > 0 ? ptnG / safePeso : 0).toFixed(2).replace('.', ',')} g/kg`);
             setTxt('tbl-lip-gkg', `${(safePeso > 0 ? lipG / safePeso : 0).toFixed(2).replace('.', ',')} g/kg`);
             setTxt('tbl-tot-gkg', `${(safePeso > 0 ? (choG + ptnG + lipG) / safePeso : 0).toFixed(2).replace('.', ',')} g/kg`);
+
+            const targetImc = parseFloat(document.getElementById('target-imc')?.value) || 24.0;
+            const pesoAlvo = altM > 0 ? targetImc * (altM * altM) : 0;
             const diffPeso = Math.abs(peso - pesoAlvo);
             document.getElementById('res-peso-alvo').innerText = `${pesoAlvo.toFixed(2)} kg`;
             const diffEl = document.getElementById('res-peso-diff');
