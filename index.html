@@ -908,7 +908,14 @@
                 };
                 enterApp();
             } catch (err) {
-                errEl.innerText = 'E-mail ou senha incorretos.';
+                console.error('Erro ao criar conta:', err);
+                const messages = {
+                    'auth/email-already-in-use': 'Este e-mail já está cadastrado. Vá na aba Entrar.',
+                    'auth/invalid-email': 'E-mail inválido. Verifique se digitou certinho.',
+                    'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+                    'auth/operation-not-allowed': 'Ative o método "E-mail/senha" no Firebase Authentication.'
+                };
+                errEl.innerText = messages[err.code] || `Erro: ${err.code || 'verifique os dados'}.`;
                 errEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
@@ -944,9 +951,14 @@
                 showToast(`Conta criada para ${user}!`);
                 enterApp();
             } catch (err) {
-                errEl.innerText = err.code === 'auth/email-already-in-use'
-                    ? 'Este e-mail já está cadastrado. Vá na aba Entrar.'
-                    : 'Não foi possível criar a conta. Verifique os dados.';
+                const msgMap = {
+                    'auth/email-already-in-use': 'Este e-mail já está cadastrado. Vá na aba Entrar.',
+                    'auth/invalid-email': 'E-mail inválido. Confira se não tem espaço ou erro de digitação.',
+                    'auth/weak-password': 'Senha muito fraca. Use pelo menos 6 caracteres.',
+                    'auth/network-request-failed': 'Sem conexão com a internet. Tente novamente.',
+                    'auth/operation-not-allowed': 'Login por E-mail/Senha desativado no Firebase.'
+                };
+                errEl.innerText = msgMap[err.code] || `Erro ao criar conta (${err.code || err.message}).`;
                 errEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
@@ -959,7 +971,9 @@
             document.getElementById('rep-owner').innerText = `HelK - Nutrição • ${currentAccount.user}`;
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            listenUserPatients(currentAccount.uid);
+            if (typeof listenUserPatients === 'function') {
+                listenUserPatients(currentAccount.uid);
+            }
             openMainView('crm');
         }
 
