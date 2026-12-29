@@ -789,6 +789,36 @@
                             </div>
                         </div>
 
+                        <!-- Cadastrar Alimento Personalizado (quando não está na TACO) -->
+                        <div class="no-print">
+                            <button type="button" onclick="toggleCustomFoodForm()" class="text-xs font-semibold text-[#4f6b52] hover:underline flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-plus"></i> Não achou na tabela? Cadastrar alimento personalizado
+                            </button>
+                            <div id="custom-food-form" class="hidden mt-2 p-4 rounded-2xl bg-[#eef3ec]/70 border border-[#6f8a6f]/25 space-y-3 text-xs">
+                                <div class="font-bold text-[#2b3e2f] uppercase text-[10px] tracking-wider">Novo Alimento na Sua Tabela</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input id="cf-name" type="text" placeholder="Nome (ex.: Crepioca de frango)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-baseg" type="number" value="100" placeholder="Porção base (g ou ml)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-kcal" type="number" placeholder="Calorias (kcal)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <input id="cf-vitC" type="number" step="0.1" placeholder="Vit. C (mg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-vitD" type="number" step="0.1" placeholder="Vit. D (mcg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-vitB12" type="number" step="0.1" placeholder="Vit. B12 (mcg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-b9" type="number" step="0.1" placeholder="B9 / Folato (mcg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-calc" type="number" step="0.1" placeholder="Cálcio (mg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-iron" type="number" step="0.1" placeholder="Ferro (mg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-zinc" type="number" step="0.1" placeholder="Zinco (mg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                    <input id="cf-mag" type="number" step="0.1" placeholder="Magnésio (mg)" class="px-2.5 py-1.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                </div>
+                                <input id="cf-subs" type="text" placeholder="Substituições separadas por vírgula (opcional)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" onclick="toggleCustomFoodForm()" class="px-3 py-1.5 rounded-xl bg-white text-slate-600 font-semibold border border-slate-200">Cancelar</button>
+                                    <button type="button" onclick="saveCustomFood()" class="px-4 py-1.5 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">Salvar na Tabela e Incluir</button>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Anexar Receita Saudável -->
                         <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-2 text-xs no-print">
                             <div class="font-bold text-rose-800 uppercase text-[10px] tracking-wider flex items-center gap-1.5">
@@ -1749,7 +1779,9 @@
 
         function findTacoData(text) {
             const lower = (text || '').toLowerCase();
-            const found = TACO_DB.find(t => lower.includes(t.key));
+            const customFoods = getCustomFoods();
+            const allFoods = [...customFoods, ...TACO_DB];
+            const found = allFoods.find(t => lower.includes(t.key));
             if (!found) return { kcal: 0, subs: [], micros: {} };
 
             // Detecta se o usuário digitou gramas/ml (ex.: "lentilha 150g") e calcula proporcionalmente
@@ -1769,6 +1801,87 @@
             }
             return found;
         }
+
+        function getCustomFoods() {
+            try {
+                const raw = localStorage.getItem('helk_custom_foods_v1');
+                return raw ? JSON.parse(raw) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function refreshCustomFoodsDatalist() {
+            const dl = document.getElementById('taco-suggestions');
+            if (!dl) return;
+            dl.querySelectorAll('option[data-custom="1"]').forEach(el => el.remove());
+            getCustomFoods().forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = `${f.displayName || f.key} (${f.baseG}g)`;
+                opt.setAttribute('data-custom', '1');
+                dl.appendChild(opt);
+            });
+        }
+
+        window.toggleCustomFoodForm = function() {
+            const box = document.getElementById('custom-food-form');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            const nameEl = document.getElementById('cf-name');
+            const currentTyped = document.getElementById('diet-item')?.value.trim();
+            if (!box.classList.contains('hidden') && currentTyped && !nameEl.value) {
+                nameEl.value = currentTyped;
+            }
+        };
+
+        window.saveCustomFood = function() {
+            const name = (document.getElementById('cf-name')?.value || '').trim();
+            const baseG = parseFloat(document.getElementById('cf-baseg')?.value) || 100;
+            const kcal = parseFloat(document.getElementById('cf-kcal')?.value) || 0;
+            if (!name) {
+                showToast('Digite o nome do alimento.');
+                return;
+            }
+            const subsRaw = (document.getElementById('cf-subs')?.value || '').trim();
+            const newFood = {
+                key: name.toLowerCase(),
+                displayName: name,
+                baseG,
+                kcal,
+                subs: subsRaw ? subsRaw.split(',').map(s => s.trim()).filter(Boolean).slice(0, 3) : [],
+                micros: {
+                    vitC: parseFloat(document.getElementById('cf-vitC')?.value) || 0,
+                    vitD: parseFloat(document.getElementById('cf-vitD')?.value) || 0,
+                    vitB12: parseFloat(document.getElementById('cf-vitB12')?.value) || 0,
+                    b9: parseFloat(document.getElementById('cf-b9')?.value) || 0,
+                    calc: parseFloat(document.getElementById('cf-calc')?.value) || 0,
+                    iron: parseFloat(document.getElementById('cf-iron')?.value) || 0,
+                    zinc: parseFloat(document.getElementById('cf-zinc')?.value) || 0,
+                    mag: parseFloat(document.getElementById('cf-mag')?.value) || 0
+                }
+            };
+            const list = getCustomFoods().filter(f => f.key !== newFood.key);
+            list.unshift(newFood);
+            localStorage.setItem('helk_custom_foods_v1', JSON.stringify(list));
+            refreshCustomFoodsDatalist();
+
+            // Já preenche os campos da dieta e adiciona automaticamente
+            const dietItem = document.getElementById('diet-item');
+            const dietKcal = document.getElementById('diet-kcal');
+            if (dietItem) dietItem.value = `${name} (${baseG}g)`;
+            if (dietKcal) dietKcal.value = kcal;
+            addDietItem();
+
+            ['cf-name','cf-kcal','cf-vitC','cf-vitD','cf-vitB12','cf-b9','cf-calc','cf-iron','cf-zinc','cf-mag','cf-subs'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('custom-food-form')?.classList.add('hidden');
+            showToast(`"${name}" salvo na tabela e incluído na dieta!`);
+        };
+
+        // Carrega os alimentos personalizados salvos ao abrir a página
+        refreshCustomFoodsDatalist();
 
         window.onDietFoodInput = function(val) {
             const info = findTacoData(val);
