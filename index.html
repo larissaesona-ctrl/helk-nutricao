@@ -66,6 +66,9 @@
     <!-- TOAST -->
     <div id="toast-box" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- INPUT OCULTO PARA TROCA DE FOTO/LOGO -->
+    <input type="file" id="profile-photo-input" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)">
+
     <!-- ==================== MODAL SECRETO DE ADMINISTRADOR ==================== -->
     <div id="admin-auth-modal" class="hidden fixed inset-0 z-[120] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
         <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
@@ -75,6 +78,7 @@
             </div>
             <p class="text-xs text-slate-600">Digite a chave mestra para liberar o gerenciamento interno (atalho: <strong>Ctrl+Shift+A</strong>).</p>
             <input type="password" id="admin-passcode-input" placeholder="Chave mestra"
+                onkeydown="if(event.key==='Enter') verifyAdminPasscode()"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-[#6f8a6f]/30 bg-white text-sm outline-none focus:ring-2 focus:ring-[#4f6b52]">
             <p id="admin-auth-error" class="text-xs text-rose-600 hidden"></p>
             <div class="flex justify-end gap-2">
@@ -101,7 +105,7 @@
 
         <div class="glass-card botanical-frame w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-xl relative z-10">
             <div class="flex flex-col items-center text-center mb-5">
-                <button type="button" onclick="triggerProfilePhotoUpload()" title="Clique 5x para Admin" class="w-24 h-24 rounded-full bg-white border-2 border-[#6f8a6f]/35 shadow-md overflow-hidden flex items-center justify-center p-1 mb-3">
+                <button type="button" onclick="handleLogoSecretClick()" title="Clique 5x para Admin" class="w-24 h-24 rounded-full bg-white border-2 border-[#6f8a6f]/35 shadow-md overflow-hidden flex items-center justify-center p-1 mb-3">
                     <img id="login-profile-img" src="logo-hk.jpeg" alt="Logo HelK Nutrição"
                         onerror="if (!this.dataset.triedPng) { this.dataset.triedPng = '1'; this.src = 'logo-hk.png'; } else { this.classList.add('hidden'); document.getElementById('login-flower-placeholder').classList.remove('hidden'); }"
                         class="w-full h-full object-contain rounded-full">
@@ -112,7 +116,6 @@
                 </button>
                 <h1 class="font-serif-title text-2xl font-semibold text-[#2d4030] tracking-tight">HelK - Nutrição</h1>
                 <p class="text-xs text-[#556b58] mt-0.5">CRM & Prontuários • Acesso Individual</p>
-                <!-- Comando secreto: 5 cliques na logo ou Ctrl+Shift+A abrem o Painel Admin -->
                 <button type="button" onclick="openAdminModal()" class="mt-2 text-[10px] text-[#6f8a6f]/70 hover:text-[#2b3e2f] underline">
                     Acesso restrito
                 </button>
@@ -176,18 +179,18 @@
         </div>
     </div>
 
-    <!-- ==================== APLICATIVO PRINCIPAL (LAYOUT CRM DOCTOCLIQ + VERDE-SÁLVIA) ==================== -->
+    <!-- ==================== APLICATIVO PRINCIPAL ==================== -->
     <div id="app-screen" class="hidden min-h-screen flex flex-col">
 
-        <!-- TOPBAR ESTILO DOCTOCLIQ -->
+        <!-- TOPBAR -->
         <header class="no-print crm-topbar px-4 lg:px-6 h-14 flex items-center justify-between gap-3 shadow-md sticky top-0 z-40">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-[#f7f9f5] border border-white/25 overflow-hidden flex items-center justify-center p-0.5">
+                <button type="button" onclick="handleLogoSecretClick()" title="Clique 5x para Admin" class="w-9 h-9 rounded-lg bg-[#f7f9f5] border border-white/25 overflow-hidden flex items-center justify-center p-0.5">
                     <img id="topbar-profile-img" src="logo-hk.jpeg" alt="Logo HK"
                         onerror="if (!this.dataset.triedPng) { this.dataset.triedPng = '1'; this.src = 'logo-hk.png'; } else { this.classList.add('hidden'); document.getElementById('topbar-flower-icon').classList.remove('hidden'); }"
                         class="w-full h-full object-contain rounded-md">
                     <i id="topbar-flower-icon" class="hidden fa-solid fa-spa text-[#4f6b52] text-sm"></i>
-                </div>
+                </button>
                 <span class="font-serif-title text-lg font-semibold tracking-tight leading-none">HelK - Nutrição</span>
             </div>
 
@@ -215,21 +218,21 @@
                 </span>
                 <span id="active-account-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-white/10 px-2.5 py-1 rounded-full text-[#e7efe4]">
                     <i class="fa-solid fa-user-check text-emerald-300"></i>
-                    <span id="active-account-name">Dra. Helen</span>
+                    <span id="active-account-name">Nutricionista</span>
                 </span>
                 <button id="top-nav-admin" type="button" onclick="openMainView('admin')" class="hidden px-3 py-1.5 rounded-lg bg-amber-300 text-[#1f2e22] text-xs font-bold hover:bg-amber-200 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-shield-halved"></i> Admin
                 </button>
-                <button onclick="saveCurrentAccountData(true)" class="px-3 py-1.5 rounded-lg bg-[#dce7d8] text-[#243026] text-xs font-semibold hover:bg-white transition flex items-center gap-1.5">
+                <button type="button" onclick="saveCurrentAccountData(true)" class="px-3 py-1.5 rounded-lg bg-[#dce7d8] text-[#243026] text-xs font-semibold hover:bg-white transition flex items-center gap-1.5">
                     <i class="fa-regular fa-floppy-disk"></i> Salvar
                 </button>
-                <button onclick="logout()" title="Trocar conta / Sair" class="p-1.5 rounded-lg text-[#dce7d8] hover:bg-white/10 transition">
+                <button type="button" onclick="logout()" title="Trocar conta / Sair" class="p-1.5 rounded-lg text-[#dce7d8] hover:bg-white/10 transition">
                     <i class="fa-solid fa-right-from-bracket"></i>
                 </button>
             </div>
         </header>
 
-        <!-- ==================== VIEW 3: PAINEL SECRETO DO ADMINISTRADOR ==================== -->
+        <!-- ==================== VIEW 3: PAINEL DO ADMINISTRADOR ==================== -->
         <div id="view-admin" class="hidden flex-1 p-4 lg:p-6 max-w-5xl mx-auto w-full space-y-5">
             <div class="glass-card rounded-2xl p-6 shadow-sm space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#6f8a6f]/20 pb-4">
@@ -289,9 +292,8 @@
             </div>
         </div>
 
-        <!-- ==================== VIEW 1: CRM DE PACIENTES (ESTILO DOCTOCLIQ) ==================== -->
+        <!-- ==================== VIEW 1: CRM DE PACIENTES ==================== -->
         <div id="view-crm" class="flex-1 flex flex-col">
-            <!-- Subnav branca -->
             <div class="bg-white border-b border-[#6f8a6f]/20 px-4 lg:px-6 flex items-center gap-6 text-xs overflow-x-auto">
                 <button type="button" onclick="setCrmFilter('todos')" class="py-3 crm-subnav-active whitespace-nowrap">Pacientes</button>
                 <button type="button" onclick="setCrmFilter('em_andamento')" class="py-3 text-slate-500 hover:text-[#2b3e2f] whitespace-nowrap">Controle de Acompanhamento</button>
@@ -300,7 +302,6 @@
             </div>
 
             <div class="flex-1 flex flex-col lg:flex-row">
-                <!-- Sidebar esquerda de filtros rápidos -->
                 <aside class="w-full lg:w-60 bg-white/90 border-b lg:border-b-0 lg:border-r border-[#6f8a6f]/20 p-4 space-y-4 shrink-0">
                     <button type="button" onclick="createNewPatient(true)" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#4f6b52] to-[#68856b] text-white text-xs font-semibold shadow-sm hover:opacity-95 transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-plus"></i> Novo Paciente
@@ -326,7 +327,6 @@
                     </div>
                 </aside>
 
-                <!-- Área da Tabela de Pacientes -->
                 <main class="flex-1 p-4 lg:p-6 space-y-4 min-w-0">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
@@ -366,7 +366,6 @@
 
         <!-- ==================== VIEW 2: PRONTUÁRIO INDIVIDUAL (7 ABAS) ==================== -->
         <div id="view-record" class="hidden flex-1 flex flex-col lg:flex-row min-h-0">
-            <!-- Sidebar Esquerda do Prontuário -->
             <aside class="no-print w-full lg:w-64 shrink-0 glass-card p-4 flex flex-col border-b lg:border-b-0 lg:border-r border-[#6f8a6f]/20 space-y-4">
                 <button type="button" onclick="openMainView('crm')" class="w-full py-2 px-3 rounded-xl bg-[#eef3ec] text-[#2b3e2f] text-xs font-semibold hover:bg-[#dce7d8] transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-arrow-left"></i> Voltar p/ Lista CRM
@@ -400,12 +399,10 @@
                 </div>
             </aside>
 
-            <!-- Conteúdo do Prontuário -->
             <main class="flex-1 p-4 lg:p-6 max-w-5xl mx-auto w-full space-y-5 min-w-0">
-                <!-- Card flutuante de resumo do paciente -->
                 <header class="no-print glass-card rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <div id="header-patient-avatar" class="w-11 h-11 rounded-full bg-[#e7efe4] text-[#2b3e2f] font-bold flex items-center justify-center border border-[#6f8a6f]/40 text-sm">MV</div>
+                        <div id="header-patient-avatar" class="w-11 h-11 rounded-full bg-[#e7efe4] text-[#2b3e2f] font-bold flex items-center justify-center border border-[#6f8a6f]/40 text-sm">NP</div>
                         <div>
                             <h1 id="active-patient-title" class="font-serif-title text-xl font-semibold text-[#243026]">Paciente</h1>
                             <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px]">
@@ -649,7 +646,7 @@
         </div>
     </div>
 
-    <!-- ==================== SCRIPT FIREBASE AUTH + FIRESTORE ISOLADO ==================== -->
+    <!-- ==================== SCRIPT FIREBASE AUTH + FIRESTORE ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
@@ -688,13 +685,34 @@
         const db = getFirestore(fbApp);
 
         let unsubscribePatients = null;
-        let currentAccount = null; // { uid, user, email }
+        let unsubscribeAdminPatients = null;
+        let currentAccount = null;
         let patients = [];
         let activePatientId = null;
         let currentCrmFilter = 'todos';
         let adminUnlocked = false;
         let logoClickCounter = 0;
+        let logoClickTimer = null;
         const ADMIN_PASSCODE = 'HK-ADMIN-2026';
+
+        // Atalho Ctrl+Shift+A para abrir Painel Admin
+        window.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                openAdminModal();
+            }
+        });
+
+        // 5 cliques na logo para abrir Painel Admin
+        window.handleLogoSecretClick = function() {
+            logoClickCounter++;
+            clearTimeout(logoClickTimer);
+            logoClickTimer = setTimeout(() => { logoClickCounter = 0; }, 1800);
+            if (logoClickCounter >= 5) {
+                logoClickCounter = 0;
+                openAdminModal();
+            }
+        };
 
         // Carrega em tempo real os pacientes salvos na nuvem da conta logada
         function listenUserPatients(uid) {
@@ -729,13 +747,13 @@
                 p.ownerName = p.ownerName || currentAccount.user || '';
                 p.ownerEmail = p.ownerEmail || currentAccount.email || '';
                 await setDoc(doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', p.id), p);
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${p.id}`), p).catch(() => {});
+                setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${p.id}`), p).catch(() => {});
                 setCloudIndicator('Salvo na nuvem', true);
                 if (showMsg) showToast('Salvo na nuvem com sucesso!');
             } catch (err) {
                 console.error('Erro ao salvar paciente:', err);
                 setCloudIndicator('Erro ao salvar', false);
-                if (showMsg) showToast('Erro ao salvar na nuvem.');
+                if (showMsg) showToast('Erro ao salvar na nuvem. Verifique as regras do Firestore.');
             }
         }
 
@@ -752,7 +770,7 @@
             const badge = document.getElementById('cloud-status-badge');
             const adminStatus = document.getElementById('admin-cloud-status');
             if (badge) {
-                badge.classList.toggle('hidden', !currentAccount);
+                badge.classList.toggle('hidden', !currentAccount && !adminUnlocked);
                 badge.innerHTML = isOnline
                     ? `<i class="fa-solid fa-cloud-check text-emerald-300"></i><span>${statusText}</span>`
                     : `<i class="fa-solid fa-cloud-exclamation text-amber-300"></i><span>${statusText}</span>`;
@@ -830,7 +848,6 @@
                 closeAdminModal();
                 const adminBtn = document.getElementById('top-nav-admin');
                 if (adminBtn) adminBtn.classList.remove('hidden');
-                // Abre direto o app e o painel admin mesmo sem estar logado
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('app-screen').classList.remove('hidden');
                 listenAllPatientsForAdmin();
@@ -842,7 +859,6 @@
             }
         };
 
-        let unsubscribeAdminPatients = null;
         function listenAllPatientsForAdmin() {
             if (!db) return;
             if (unsubscribeAdminPatients) unsubscribeAdminPatients();
@@ -864,7 +880,7 @@
                 },
                 (err) => {
                     console.error('Erro ao carregar pacientes no Admin:', err);
-                    setCloudIndicator('Sem permissão no Admin (faça login ou ajuste as Regras do Firebase)', false);
+                    setCloudIndicator('Ajuste as Regras do Firebase para leitura Admin', false);
                 }
             );
         }
@@ -874,6 +890,7 @@
             document.getElementById('top-nav-admin')?.classList.add('hidden');
             if (unsubscribeAdminPatients) { unsubscribeAdminPatients(); unsubscribeAdminPatients = null; }
             if (currentAccount) {
+                listenUserPatients(currentAccount.uid);
                 openMainView('crm');
             } else {
                 document.getElementById('app-screen').classList.add('hidden');
@@ -960,14 +977,14 @@
                 };
                 enterApp();
             } catch (err) {
-                console.error('Erro ao criar conta:', err);
+                console.error('Erro ao entrar:', err);
                 const messages = {
-                    'auth/email-already-in-use': 'Este e-mail já está cadastrado. Vá na aba Entrar.',
-                    'auth/invalid-email': 'E-mail inválido. Verifique se digitou certinho.',
-                    'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
-                    'auth/operation-not-allowed': 'Ative o método "E-mail/senha" no Firebase Authentication.'
+                    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+                    'auth/user-not-found': 'Conta não encontrada. Crie uma conta na aba ao lado.',
+                    'auth/wrong-password': 'Senha incorreta.',
+                    'auth/invalid-email': 'E-mail inválido.'
                 };
-                errEl.innerText = messages[err.code] || `Erro: ${err.code || 'verifique os dados'}.`;
+                errEl.innerText = messages[err.code] || `Erro ao entrar (${err.code || 'verifique os dados'}).`;
                 errEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
@@ -1023,24 +1040,25 @@
             document.getElementById('rep-owner').innerText = `HelK - Nutrição • ${currentAccount.user}`;
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            if (typeof listenUserPatients === 'function') {
-                listenUserPatients(currentAccount.uid);
-            }
+            listenUserPatients(currentAccount.uid);
             openMainView('crm');
         }
 
         window.logout = async function() {
             if (unsubscribePatients) { unsubscribePatients(); unsubscribePatients = null; }
+            if (unsubscribeAdminPatients) { unsubscribeAdminPatients(); unsubscribeAdminPatients = null; }
             await signOut(auth).catch(() => {});
             currentAccount = null;
+            adminUnlocked = false;
             patients = [];
             activePatientId = null;
+            document.getElementById('top-nav-admin')?.classList.add('hidden');
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
         };
 
         onAuthStateChanged(auth, (user) => {
-            if (user && !currentAccount) {
+            if (user && !currentAccount && !adminUnlocked) {
                 currentAccount = {
                     uid: user.uid,
                     user: user.displayName || user.email?.split('@')[0] || 'Nutricionista',
@@ -1049,10 +1067,6 @@
                 enterApp();
             }
         });
-
-        window.triggerProfilePhotoUpload = function() {
-            document.getElementById('profile-photo-input')?.click();
-        };
 
         window.handleProfilePhotoUpload = function(event) {
             const file = event.target.files?.[0];
@@ -1171,7 +1185,8 @@
             }).join('');
         };
 
-        window.createNewPatient = async function(openImmediately = false) {
+        // Cria e abre o paciente NA HORA (sincroniza com a nuvem em segundo plano)
+        window.createNewPatient = function(openImmediately = false) {
             const p = {
                 id: 'p_' + Date.now(), nome: 'Novo Paciente', sexo: 'F', idade: 30, condicao: 'nenhuma',
                 peso: 65, altura: 165, objetivo: 'Reeducação alimentar', restricoes: '',
@@ -1182,9 +1197,9 @@
             };
             patients.unshift(p);
             activePatientId = p.id;
-            await savePatientToCloud(p, false);
             if (openImmediately) openPatientRecord(p.id);
             else renderCrmTable();
+            savePatientToCloud(p, false);
         };
 
         window.openPatientRecord = function(id) {
@@ -1193,14 +1208,16 @@
             switchTab(1);
         };
 
-        window.deletePatient = async function(id) {
+        // Exclui NA HORA da tela e apaga da nuvem em segundo plano
+        window.deletePatient = function(id) {
             patients = patients.filter(p => p.id !== id);
             if (activePatientId === id) activePatientId = patients[0]?.id || null;
-            if (currentAccount?.uid && db) {
-                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', id)).catch(() => {});
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${id}`)).catch(() => {});
-            }
             renderCrmTable();
+            showToast('Paciente removido.');
+            if (currentAccount?.uid && db) {
+                deleteDoc(doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', id)).catch(() => {});
+                deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${id}`)).catch(() => {});
+            }
         };
 
         window.getPatient = function() {
@@ -1226,7 +1243,7 @@
             else pillRest.classList.add('hidden');
 
             document.getElementById('p-nome').value = p.nome || '';
-            document.getElementById('p-sexo').value = p.sexo || 'M';
+            document.getElementById('p-sexo').value = p.sexo || 'F';
             document.getElementById('p-idade').value = p.idade || 0;
             document.getElementById('p-condicao').value = p.condicao || 'nenhuma';
             document.getElementById('p-peso').value = p.peso || 0;
@@ -1338,7 +1355,7 @@
             document.getElementById('exams-list').innerHTML = (p.exams || []).map((ex, i) => `
                 <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
                     <div><strong>${ex.name}</strong>: ${ex.val} <span class="text-slate-400">(Ref: ${ex.ref || '—'})</span></div>
-                    <button onclick="getPatient().exams.splice(${i},1);saveCurrentAccountData(false);renderExams();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                    <button type="button" onclick="getPatient().exams.splice(${i},1);saveCurrentAccountData(false);renderExams();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
         };
@@ -1359,7 +1376,7 @@
             document.getElementById('recall-list').innerHTML = (p.recall || []).map((r, i) => `
                 <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
                     <div><strong>${r.meal}</strong> — ${r.food} (${r.qty || '—'})</div>
-                    <button onclick="getPatient().recall.splice(${i},1);saveCurrentAccountData(false);renderRecall();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                    <button type="button" onclick="getPatient().recall.splice(${i},1);saveCurrentAccountData(false);renderRecall();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
         };
@@ -1379,7 +1396,7 @@
             const html = (p.diet || []).map((d, i) => `
                 <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
                     <div><strong>${d.meal}:</strong> ${d.item} <span class="text-[#4f6b52] font-semibold">(${d.kcal} kcal)</span></div>
-                    <button onclick="getPatient().diet.splice(${i},1);saveCurrentAccountData(false);renderDiet();" class="text-slate-400 hover:text-rose-600 no-print"><i class="fa-solid fa-trash"></i></button>
+                    <button type="button" onclick="getPatient().diet.splice(${i},1);saveCurrentAccountData(false);renderDiet();" class="text-slate-400 hover:text-rose-600 no-print"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
             document.getElementById('diet-list').innerHTML = html || '<p class="text-slate-400">Nenhum item adicionado ainda.</p>';
