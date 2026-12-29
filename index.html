@@ -616,7 +616,7 @@
                             </div>
                         </div>
 
-                        <!-- Linha de Déficit Fixo (aparece se selecionar Método Fixo) -->
+                        <!-- Linha de Déficit Fixo -->
                         <div id="fixo-fields" class="hidden">
                             <label class="block font-semibold text-slate-600 mb-1">Déficit diário (kcal)</label>
                             <input id="calc-deficit" type="number" value="500" oninput="recalcAll()" class="w-full md:w-1/2 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
@@ -695,7 +695,7 @@
                                 <option value="Ceia">Ceia</option>
                             </select>
                             <div class="md:col-span-5 relative">
-                                <input id="diet-item" type="text" list="taco-foods-list" oninput="onDietFoodInput(this.value)" placeholder="Ex.: Pão francês (50g), Ovo cozido, Banana..."
+                                <input id="diet-item" type="text" list="taco-foods-list" oninput="onDietFoodInput(this.value)" placeholder="Ex.: Lentilha 150g, Pão francês 50g, Banana..."
                                     class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
                                 <datalist id="taco-foods-list">
                                     <option value="Pão francês (1 unidade - 50g)"></option>
@@ -867,7 +867,6 @@
             }
         });
 
-        // 5 cliques na logo para abrir Painel Admin
         window.handleLogoSecretClick = function() {
             logoClickCounter++;
             clearTimeout(logoClickTimer);
@@ -878,7 +877,6 @@
             }
         };
 
-        // Carrega em tempo real os pacientes salvos na nuvem da conta logada
         function listenUserPatients(uid) {
             if (!db || !uid) return;
             if (unsubscribePatients) unsubscribePatients();
@@ -904,7 +902,6 @@
             );
         }
 
-        // Salva um paciente na conta individual e espelha para o Painel Admin
         async function savePatientToCloud(p, showMsg = false) {
             if (!db || !currentAccount?.uid || !p?.id) return;
             try {
@@ -1349,7 +1346,6 @@
             }).join('');
         };
 
-        // Cria e abre o paciente NA HORA (sincroniza com a nuvem em segundo plano)
         window.createNewPatient = function(openImmediately = false) {
             const p = {
                 id: 'p_' + Date.now(), nome: 'Novo Paciente', sexo: 'F', idade: 30, condicao: 'nenhuma',
@@ -1372,7 +1368,6 @@
             switchTab(1);
         };
 
-        // Exclui NA HORA da tela e apaga da nuvem em segundo plano
         window.deletePatient = function(id) {
             patients = patients.filter(p => p.id !== id);
             if (activePatientId === id) activePatientId = patients[0]?.id || null;
@@ -1484,13 +1479,11 @@
             const idade = parseFloat(p.idade) || 30;
             const isM = p.sexo === 'M';
 
-            // Mostra ou esconde campos conforme o Método de Ajuste
             document.getElementById('venta-fields')?.classList.toggle('hidden', method !== 'venta');
             document.getElementById('fixo-fields')?.classList.toggle('hidden', method !== 'fixo');
             document.getElementById('percent-fields')?.classList.toggle('hidden', method !== 'percent');
             document.getElementById('bolso-fields')?.classList.toggle('hidden', method !== 'bolso');
 
-            // Cálculo do GET de acordo com a equação selecionada
             let getBase = 0;
             if (eq === 'eer_normal') {
                 getBase = isM
@@ -1526,7 +1519,6 @@
 
             const get = Math.max(0, getBase * (1 + eta));
 
-            // Cálculo do Déficit e do VET conforme o Método de Ajuste
             let deficit = 0;
             let vet = get;
             if (method === 'venta') {
@@ -1643,28 +1635,83 @@
             renderDiet();
         };
 
-        // Base simplificada Tabela TACO com 3 substituições automáticas e micronutrientes
+        // Base ampliada Tabela TACO com porção de referência (baseG) para cálculo proporcional
         const TACO_DB = [
-            { key: 'pão francês', kcal: 150, subs: ['2 fatias de pão de forma integral', '1 tapioca pequena (40g de goma) com queijo', '2 torradas integrais com requeijão light'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 45, calc: 8, iron: 0.5, mag: 12, zinc: 0.4 } },
-            { key: 'pão de forma', kcal: 130, subs: ['1 pão francês (50g)', '1 tapioca pequena (40g)', '3 col. de aveia com fruta'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 40, calc: 40, iron: 1.2, mag: 35, zinc: 1.1 } },
-            { key: 'ovo', kcal: 145, subs: ['60g de frango desfiado', '2 fatias de queijo minas', '1 lata de atum em água'], micros: { vitC: 0, vitD: 2.0, vitB12: 1.1, b9: 47, calc: 50, iron: 1.8, mag: 10, zinc: 1.1 } },
-            { key: 'banana', kcal: 89, subs: ['1 maçã média', '1 fatia de mamão', '1 pera pequena'], micros: { vitC: 10, vitD: 0, vitB12: 0, b9: 20, calc: 6, iron: 0.3, mag: 27, zinc: 0.1 } },
-            { key: 'laranja', kcal: 62, subs: ['1 mexerica média', '1 fatia de abacaxi', '1 kiwi médio'], micros: { vitC: 70, vitD: 0, vitB12: 0, b9: 40, calc: 52, iron: 0.1, mag: 13, zinc: 0.1 } },
-            { key: 'frango', kcal: 165, subs: ['100g de patinho moído', '100g de tilápia grelhada', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 0.3, b9: 4, calc: 15, iron: 1.0, mag: 29, zinc: 1.0 } },
-            { key: 'arroz', kcal: 124, subs: ['100g de batata-doce cozida', '100g de purê de mandioquinha', '80g de macarrão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 9, calc: 10, iron: 0.4, mag: 43, zinc: 0.6 } },
-            { key: 'feijão', kcal: 76, subs: ['1 concha de lentilha', '1 concha de grão-de-bico', '1 concha de ervilha cozida'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 130, calc: 27, iron: 1.3, mag: 42, zinc: 0.8 } },
-            { key: 'brócolis', kcal: 34, subs: ['100g de couve-flor cozida', '100g de vagem refogada', '1 prato de espinafre'], micros: { vitC: 65, vitD: 0, vitB12: 0, b9: 108, calc: 47, iron: 0.7, mag: 21, zinc: 0.4 } },
-            { key: 'salmão', kcal: 208, subs: ['120g de sardinha assada', '120g de atum fresco', '100g de tilápia com azeite'], micros: { vitC: 0, vitD: 11.0, vitB12: 3.2, b9: 29, calc: 12, iron: 0.8, mag: 29, zinc: 0.6 } },
-            { key: 'leite', kcal: 72, subs: ['1 pote de iogurte natural', '200ml de bebida vegetal fortificada', '1 fatia de queijo branco'], micros: { vitC: 0, vitD: 2.2, vitB12: 1.0, b9: 10, calc: 240, iron: 0.1, mag: 22, zinc: 0.8 } },
-            { key: 'iogurte', kcal: 100, subs: ['200ml de leite desnatado', '150ml de kefir', '2 col. de queijo cottage'], micros: { vitC: 0, vitD: 1.5, vitB12: 0.9, b9: 12, calc: 200, iron: 0.1, mag: 19, zinc: 0.9 } },
-            { key: 'aveia', kcal: 117, subs: ['30g de granola sem açúcar', '2 col. de farelo de trigo', '1 fatia de pão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 17, calc: 16, iron: 1.4, mag: 53, zinc: 1.2 } },
-            { key: 'castanha', kcal: 66, subs: ['5 amêndoas', '3 nozes', '1 col. de pasta de amendoim'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 3, calc: 16, iron: 0.2, mag: 37, zinc: 0.4 } },
-            { key: 'abacate', kcal: 160, subs: ['1 col. de azeite extravirgem', '15g de castanhas', '2 col. de coco ralado'], micros: { vitC: 10, vitD: 0, vitB12: 0, b9: 81, calc: 12, iron: 0.6, mag: 29, zinc: 0.6 } }
+            { key: 'pão francês', baseG: 50, kcal: 150, subs: ['2 fatias de pão de forma integral', '1 tapioca pequena (40g de goma) com queijo', '2 torradas integrais com requeijão light'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 45, calc: 8, iron: 0.5, mag: 12, zinc: 0.4 } },
+            { key: 'pão de forma', baseG: 50, kcal: 130, subs: ['1 pão francês (50g)', '1 tapioca pequena (40g)', '3 col. de aveia com fruta'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 40, calc: 40, iron: 1.2, mag: 35, zinc: 1.1 } },
+            { key: 'ovo', baseG: 100, kcal: 145, subs: ['60g de frango desfiado', '2 fatias de queijo minas', '1 lata de atum em água'], micros: { vitC: 0, vitD: 2.0, vitB12: 1.1, b9: 47, calc: 50, iron: 1.8, mag: 10, zinc: 1.1 } },
+            { key: 'banana', baseG: 80, kcal: 89, subs: ['1 maçã média', '1 fatia de mamão', '1 pera pequena'], micros: { vitC: 10, vitD: 0, vitB12: 0, b9: 20, calc: 6, iron: 0.3, mag: 27, zinc: 0.1 } },
+            { key: 'laranja', baseG: 150, kcal: 62, subs: ['1 mexerica média', '1 fatia de abacaxi', '1 kiwi médio'], micros: { vitC: 70, vitD: 0, vitB12: 0, b9: 40, calc: 52, iron: 0.1, mag: 13, zinc: 0.1 } },
+            { key: 'frango', baseG: 100, kcal: 165, subs: ['100g de patinho moído', '100g de tilápia grelhada', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 0.3, b9: 4, calc: 15, iron: 1.0, mag: 29, zinc: 1.0 } },
+            { key: 'arroz integral', baseG: 100, kcal: 124, subs: ['100g de batata-doce cozida', '100g de purê de mandioquinha', '80g de macarrão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 9, calc: 10, iron: 0.4, mag: 43, zinc: 0.6 } },
+            { key: 'arroz branco', baseG: 100, kcal: 128, subs: ['100g de batata inglesa cozida', '100g de purê de batata', '80g de macarrão'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 3, calc: 4, iron: 0.1, mag: 12, zinc: 0.5 } },
+            { key: 'arroz', baseG: 100, kcal: 124, subs: ['100g de batata-doce cozida', '100g de purê de mandioquinha', '80g de macarrão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 9, calc: 10, iron: 0.4, mag: 43, zinc: 0.6 } },
+            { key: 'feijão', baseG: 86, kcal: 76, subs: ['1 concha de lentilha', '1 concha de grão-de-bico', '1 concha de ervilha cozida'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 130, calc: 27, iron: 1.3, mag: 42, zinc: 0.8 } },
+            { key: 'lentilha', baseG: 100, kcal: 93, subs: ['1 concha de feijão carioca', '1 concha de grão-de-bico', '1 concha de ervilha cozida'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 181, calc: 16, iron: 1.5, mag: 18, zinc: 1.1 } },
+            { key: 'grão-de-bico', baseG: 100, kcal: 164, subs: ['1 concha de feijão', '1 concha de lentilha', '1 concha de ervilha'], micros: { vitC: 1, vitD: 0, vitB12: 0, b9: 172, calc: 49, iron: 2.9, mag: 48, zinc: 1.5 } },
+            { key: 'ervilha', baseG: 100, kcal: 74, subs: ['1 concha de feijão', '1 concha de lentilha', '1 concha de grão-de-bico'], micros: { vitC: 14, vitD: 0, vitB12: 0, b9: 63, calc: 25, iron: 1.5, mag: 33, zinc: 1.2 } },
+            { key: 'brócolis', baseG: 100, kcal: 34, subs: ['100g de couve-flor cozida', '100g de vagem refogada', '1 prato de espinafre'], micros: { vitC: 65, vitD: 0, vitB12: 0, b9: 108, calc: 47, iron: 0.7, mag: 21, zinc: 0.4 } },
+            { key: 'salmão', baseG: 100, kcal: 208, subs: ['120g de sardinha assada', '120g de atum fresco', '100g de tilápia com azeite'], micros: { vitC: 0, vitD: 11.0, vitB12: 3.2, b9: 29, calc: 12, iron: 0.8, mag: 29, zinc: 0.6 } },
+            { key: 'leite', baseG: 200, kcal: 72, subs: ['1 pote de iogurte natural', '200ml de bebida vegetal fortificada', '1 fatia de queijo branco'], micros: { vitC: 0, vitD: 2.2, vitB12: 1.0, b9: 10, calc: 240, iron: 0.1, mag: 22, zinc: 0.8 } },
+            { key: 'iogurte', baseG: 170, kcal: 100, subs: ['200ml de leite desnatado', '150ml de kefir', '2 col. de queijo cottage'], micros: { vitC: 0, vitD: 1.5, vitB12: 0.9, b9: 12, calc: 200, iron: 0.1, mag: 19, zinc: 0.9 } },
+            { key: 'aveia', baseG: 30, kcal: 117, subs: ['30g de granola sem açúcar', '2 col. de farelo de trigo', '1 fatia de pão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 17, calc: 16, iron: 1.4, mag: 53, zinc: 1.2 } },
+            { key: 'castanha', baseG: 10, kcal: 66, subs: ['5 amêndoas', '3 nozes', '1 col. de pasta de amendoim'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 3, calc: 16, iron: 0.2, mag: 37, zinc: 0.4 } },
+            { key: 'abacate', baseG: 100, kcal: 160, subs: ['1 col. de azeite extravirgem', '15g de castanhas', '2 col. de coco ralado'], micros: { vitC: 10, vitD: 0, vitB12: 0, b9: 81, calc: 12, iron: 0.6, mag: 29, zinc: 0.6 } },
+            { key: 'batata-doce', baseG: 100, kcal: 77, subs: ['100g de arroz integral', '100g de mandioca cozida', '100g de batata inglesa'], micros: { vitC: 23, vitD: 0, vitB12: 0, b9: 11, calc: 17, iron: 0.4, mag: 15, zinc: 0.2 } },
+            { key: 'batata inglesa', baseG: 100, kcal: 52, subs: ['100g de arroz branco', '100g de batata-doce', '80g de macarrão'], micros: { vitC: 9, vitD: 0, vitB12: 0, b9: 9, calc: 4, iron: 0.2, mag: 15, zinc: 0.2 } },
+            { key: 'mandioca', baseG: 100, kcal: 125, subs: ['100g de batata-doce', '100g de arroz cozido', '80g de cuscuz'], micros: { vitC: 11, vitD: 0, vitB12: 0, b9: 22, calc: 19, iron: 0.1, mag: 18, zinc: 0.2 } },
+            { key: 'tapioca', baseG: 50, kcal: 120, subs: ['1 pão francês (50g)', '2 fatias de pão integral', '80g de cuscuz'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 2, calc: 10, iron: 0.8, mag: 2, zinc: 0.1 } },
+            { key: 'cuscuz', baseG: 100, kcal: 113, subs: ['1 pão francês (50g)', '50g de tapioca', '100g de batata-doce'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 15, calc: 2, iron: 0.4, mag: 8, zinc: 0.3 } },
+            { key: 'macarrão', baseG: 100, kcal: 124, subs: ['100g de arroz cozido', '120g de batata-doce', '100g de mandioca'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 7, calc: 7, iron: 0.5, mag: 18, zinc: 0.5 } },
+            { key: 'patinho', baseG: 100, kcal: 219, subs: ['100g de peito de frango', '100g de tilápia grelhada', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 2.5, b9: 9, calc: 4, iron: 2.6, mag: 22, zinc: 5.2 } },
+            { key: 'carne', baseG: 100, kcal: 219, subs: ['100g de peito de frango', '100g de tilápia grelhada', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 2.5, b9: 9, calc: 4, iron: 2.6, mag: 22, zinc: 5.2 } },
+            { key: 'tilápia', baseG: 100, kcal: 128, subs: ['100g de peito de frango', '100g de atum em água', '2 ovos cozidos'], micros: { vitC: 0, vitD: 3.1, vitB12: 1.9, b9: 6, calc: 14, iron: 0.7, mag: 34, zinc: 0.4 } },
+            { key: 'peixe', baseG: 100, kcal: 128, subs: ['100g de peito de frango', '100g de atum em água', '2 ovos cozidos'], micros: { vitC: 0, vitD: 3.1, vitB12: 1.9, b9: 6, calc: 14, iron: 0.7, mag: 34, zinc: 0.4 } },
+            { key: 'atum', baseG: 100, kcal: 116, subs: ['100g de frango desfiado', '100g de sardinha', '2 ovos cozidos'], micros: { vitC: 0, vitD: 1.7, vitB12: 3.0, b9: 4, calc: 11, iron: 1.5, mag: 27, zinc: 0.8 } },
+            { key: 'sardinha', baseG: 100, kcal: 164, subs: ['100g de salmão', '100g de atum', '100g de tilápia'], micros: { vitC: 0, vitD: 4.8, vitB12: 8.9, b9: 10, calc: 382, iron: 2.9, mag: 39, zinc: 1.3 } },
+            { key: 'queijo minas', baseG: 50, kcal: 132, subs: ['2 col. de queijo cottage', '30g de mussarela', '1 ovo cozido'], micros: { vitC: 0, vitD: 0.3, vitB12: 0.5, b9: 10, calc: 290, iron: 0.1, mag: 10, zinc: 1.5 } },
+            { key: 'mussarela', baseG: 30, kcal: 99, subs: ['50g de queijo minas', '2 col. de requeijão light', '1 ovo cozido'], micros: { vitC: 0, vitD: 0.1, vitB12: 0.7, b9: 2, calc: 155, iron: 0.1, mag: 6, zinc: 0.9 } },
+            { key: 'requeijão', baseG: 30, kcal: 54, subs: ['1 col. de creme de ricota', '30g de queijo cottage', '1 fatia de queijo minas'], micros: { vitC: 0, vitD: 0.1, vitB12: 0.2, b9: 3, calc: 70, iron: 0, mag: 4, zinc: 0.4 } },
+            { key: 'maçã', baseG: 130, kcal: 72, subs: ['1 banana prata', '1 pera média', '1 fatia de mamão'], micros: { vitC: 6, vitD: 0, vitB12: 0, b9: 4, calc: 8, iron: 0.2, mag: 7, zinc: 0.1 } },
+            { key: 'mamão', baseG: 100, kcal: 45, subs: ['1 banana prata', '1 maçã média', '1 fatia de melão'], micros: { vitC: 82, vitD: 0, vitB12: 0, b9: 37, calc: 25, iron: 0.2, mag: 17, zinc: 0.1 } },
+            { key: 'manga', baseG: 100, kcal: 64, subs: ['1 fatia de mamão', '1 banana prata', '1 maçã'], micros: { vitC: 36, vitD: 0, vitB12: 0, b9: 43, calc: 11, iron: 0.2, mag: 10, zinc: 0.1 } },
+            { key: 'morango', baseG: 100, kcal: 30, subs: ['1 laranja', '1 fatia de abacaxi', '1 kiwi'], micros: { vitC: 63, vitD: 0, vitB12: 0, b9: 24, calc: 11, iron: 0.3, mag: 10, zinc: 0.1 } },
+            { key: 'uva', baseG: 100, kcal: 53, subs: ['1 maçã pequena', '1 pera pequena', '1 fatia de melão'], micros: { vitC: 3, vitD: 0, vitB12: 0, b9: 2, calc: 7, iron: 0.1, mag: 5, zinc: 0.1 } },
+            { key: 'melancia', baseG: 100, kcal: 33, subs: ['1 fatia de melão', '1 fatia de abacaxi', '1 maçã pequena'], micros: { vitC: 8, vitD: 0, vitB12: 0, b9: 3, calc: 8, iron: 0.2, mag: 10, zinc: 0.1 } },
+            { key: 'abacaxi', baseG: 100, kcal: 48, subs: ['1 laranja', '1 kiwi', '100g de morango'], micros: { vitC: 35, vitD: 0, vitB12: 0, b9: 18, calc: 22, iron: 0.3, mag: 18, zinc: 0.1 } },
+            { key: 'couve', baseG: 100, kcal: 90, subs: ['100g de brócolis', '100g de espinafre', '1 prato de rúcula'], micros: { vitC: 76, vitD: 0, vitB12: 0, b9: 141, calc: 177, iron: 0.5, mag: 35, zinc: 0.4 } },
+            { key: 'espinafre', baseG: 100, kcal: 23, subs: ['100g de couve', '100g de brócolis', '1 prato de agrião'], micros: { vitC: 28, vitD: 0, vitB12: 0, b9: 194, calc: 99, iron: 2.7, mag: 79, zinc: 0.5 } },
+            { key: 'tomate', baseG: 100, kcal: 15, subs: ['100g de pepino', '100g de cenoura ralada', '1 prato de alface'], micros: { vitC: 21, vitD: 0, vitB12: 0, b9: 15, calc: 7, iron: 0.2, mag: 11, zinc: 0.1 } },
+            { key: 'cenoura', baseG: 100, kcal: 34, subs: ['100g de beterraba', '100g de abobrinha', '100g de tomate'], micros: { vitC: 5, vitD: 0, vitB12: 0, b9: 19, calc: 23, iron: 0.2, mag: 11, zinc: 0.2 } },
+            { key: 'azeite', baseG: 10, kcal: 88, subs: ['15g de castanhas', '60g de abacate', '10g de sementes'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 0, calc: 0, iron: 0.1, mag: 0, zinc: 0 } },
+            { key: 'pasta de amendoim', baseG: 20, kcal: 118, subs: ['15g de castanhas', '10g de azeite', '60g de abacate'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 18, calc: 9, iron: 0.4, mag: 34, zinc: 0.6 } },
+            { key: 'chia', baseG: 15, kcal: 73, subs: ['15g de linhaça', '15g de gergelim', '15g de castanhas'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 7, calc: 95, iron: 1.2, mag: 50, zinc: 0.7 } },
+            { key: 'linhaça', baseG: 15, kcal: 74, subs: ['15g de chia', '15g de gergelim', '15g de aveia'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 13, calc: 32, iron: 0.7, mag: 52, zinc: 0.6 } },
+            { key: 'amêndoa', baseG: 20, kcal: 116, subs: ['2 castanhas-do-pará', '3 nozes', '1 col. de pasta de amendoim'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 10, calc: 54, iron: 0.7, mag: 54, zinc: 0.6 } },
+            { key: 'noz', baseG: 20, kcal: 130, subs: ['2 castanhas-do-pará', '5 amêndoas', '1 col. de pasta de amendoim'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 20, calc: 20, iron: 0.6, mag: 32, zinc: 0.6 } }
         ];
 
         function findTacoData(text) {
             const lower = (text || '').toLowerCase();
-            return TACO_DB.find(t => lower.includes(t.key)) || { kcal: 0, subs: [], micros: {} };
+            const found = TACO_DB.find(t => lower.includes(t.key));
+            if (!found) return { kcal: 0, subs: [], micros: {} };
+
+            // Detecta se o usuário digitou gramas/ml (ex.: "lentilha 150g") e calcula proporcionalmente
+            const qtyMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramas|ml)\b/);
+            if (qtyMatch && found.baseG > 0) {
+                const qty = parseFloat(qtyMatch[1].replace(',', '.'));
+                const factor = qty / found.baseG;
+                const scaledMicros = {};
+                Object.keys(found.micros).forEach(k => {
+                    scaledMicros[k] = (found.micros[k] || 0) * factor;
+                });
+                return {
+                    kcal: Math.round(found.kcal * factor),
+                    subs: found.subs,
+                    micros: scaledMicros
+                };
+            }
+            return found;
         }
 
         window.onDietFoodInput = function(val) {
