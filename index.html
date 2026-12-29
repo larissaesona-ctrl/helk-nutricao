@@ -267,6 +267,19 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="p-4 rounded-2xl bg-white border border-[#6f8a6f]/20 space-y-3 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="font-bold text-[#2b3e2f] flex items-center gap-2">
+                            <i class="fa-solid fa-users-viewfinder text-[#4f6b52]"></i> Filtrar por Pessoa (Nutricionista)
+                        </label>
+                        <select id="admin-person-filter" onchange="renderAdminPatientsList()"
+                            class="px-3 py-2 rounded-xl border border-[#6f8a6f]/30 bg-[#f9fbf8] font-semibold text-[#2b3e2f]">
+                            <option value="TODOS">Todas as pessoas</option>
+                        </select>
+                    </div>
+                    <div id="admin-patients-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
             </div>
         </div>
 
@@ -693,23 +706,45 @@
             const uEl = document.getElementById('admin-current-user');
             const cEl = document.getElementById('admin-patients-count');
             const bEl = document.getElementById('admin-brand-input');
-            if (uEl) uEl.innerText = currentAccount ? `${currentAccount.user} (${currentAccount.email})` : 'Não autenticado';
+            if (uEl) uEl.innerText = currentAccount ? `${currentAccount.user} (${currentAccount.email})` : 'Modo Admin (Direto)';
             if (cEl) cEl.innerText = String(patients.length);
             if (bEl && !bEl.value) bEl.value = document.querySelector('.crm-topbar .font-serif-title')?.textContent || 'HelK - Nutrição';
+            renderAdminPersonFilter();
+            renderAdminPatientsList();
         }
 
-        window.openAdminModal = function() {
-            const modal = document.getElementById('admin-auth-modal');
-            const err = document.getElementById('admin-auth-error');
-            const input = document.getElementById('admin-passcode-input');
-            if (err) err.classList.add('hidden');
-            if (input) input.value = '';
-            modal?.classList.remove('hidden');
-            input?.focus();
-        };
+        function renderAdminPersonFilter() {
+            const select = document.getElementById('admin-person-filter');
+            if (!select) return;
+            const currentVal = select.value || 'TODOS';
+            const names = new Set();
+            if (currentAccount?.user) names.add(currentAccount.user);
+            patients.forEach(p => { if (p.ownerName) names.add(p.ownerName); });
+            select.innerHTML = `<option value="TODOS">Todas as pessoas</option>` +
+                Array.from(names).sort().map(n => `<option value="${n}">${n}</option>`).join('');
+            select.value = Array.from(names).includes(currentVal) ? currentVal : 'TODOS';
+        }
 
-        window.closeAdminModal = function() {
-            document.getElementById('admin-auth-modal')?.classList.add('hidden');
+        window.renderAdminPatientsList = function() {
+            const box = document.getElementById('admin-patients-list');
+            const filter = document.getElementById('admin-person-filter')?.value || 'TODOS';
+            if (!box) return;
+            const list = filter === 'TODOS'
+                ? patients
+                : patients.filter(p => (p.ownerName || currentAccount?.user || '') === filter);
+            if (list.length === 0) {
+                box.innerHTML = `<p class="text-slate-400">Nenhum paciente carregado para este filtro. Se você entrou direto sem login, faça login para carregar os pacientes da conta.</p>`;
+                return;
+            }
+            box.innerHTML = list.map(p => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
+                    <div>
+                        <strong class="text-[#243026]">${p.nome}</strong>
+                        <span class="block text-[10px] text-slate-500">Profissional: ${p.ownerName || currentAccount?.user || '—'} • ${p.objetivo || 'Acompanhamento'}</span>
+                    </div>
+                    <button type="button" onclick="openPatientRecord('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#4f6b52] text-white font-semibold hover:opacity-90">Ver</button>
+                </div>
+            `).join('');
         };
 
         window.verifyAdminPasscode = function() {
@@ -720,11 +755,11 @@
                 closeAdminModal();
                 const adminBtn = document.getElementById('top-nav-admin');
                 if (adminBtn) adminBtn.classList.remove('hidden');
-                if (currentAccount) {
-                    openMainView('admin');
-                } else {
-                    showToast('Modo Admin liberado! Faça login para gerenciar os dados.');
-                }
+                // Abre direto o app e o painel admin mesmo sem estar logado
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-screen').classList.remove('hidden');
+                openMainView('admin');
+                showToast('Painel do Administrador aberto!');
             } else if (err) {
                 err.innerText = 'Chave mestra inválida.';
                 err.classList.remove('hidden');
@@ -1084,6 +1119,8 @@
                 id: 'p_' + Date.now(), nome: 'Novo Paciente', sexo: 'F', idade: 30, condicao: 'nenhuma',
                 peso: 65, altura: 165, objetivo: 'Reeducação alimentar', restricoes: '',
                 obs: '', ultimaConsulta: new Date().toISOString().split('T')[0],
+                ownerName: currentAccount?.user || '',
+                ownerEmail: currentAccount?.email || '',
                 medidas: {}, dobras: {}, exams: [], recall: [], diet: []
             };
             patients.unshift(p);
