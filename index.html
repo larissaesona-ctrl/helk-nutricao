@@ -730,6 +730,23 @@
             const filter = document.getElementById('admin-person-filter')?.value || 'TODOS';
             if (!box) return;
             const list = filter === 'TODOS'
+                ? patients
+                : patients.filter(p => (p.ownerName || '') === filter);
+            if (!list.length) {
+                box.innerHTML = `<p class="text-slate-400 text-center py-4">Nenhum paciente encontrado para este filtro.</p>`;
+                return;
+            }
+            box.innerHTML = list.map(p => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
+                    <div>
+                        <strong class="text-[#2b3e2f] block">${p.nome || 'Sem nome'}</strong>
+                        <span class="text-[10px] text-slate-500">Nutri: ${p.ownerName || '—'} • ${(p.peso || 0).toFixed(1)} kg</span>
+                    </div>
+                    <button type="button" onclick="openPatientRecord('${p.id}')" class="px-3 py-1 rounded-lg bg-[#4f6b52] text-white text-[11px] font-semibold hover:opacity-90">Abrir</button>
+                </div>
+            `).join('');
+        };
+
         window.openAdminModal = function() {
             const modal = document.getElementById('admin-auth-modal');
             const input = document.getElementById('admin-passcode-input');
