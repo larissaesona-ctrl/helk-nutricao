@@ -696,6 +696,58 @@
         let logoClickCounter = 0;
         const ADMIN_PASSCODE = 'HK-ADMIN-2026';
 
+        // Carrega em tempo real os pacientes salvos na nuvem da conta logada
+        function listenUserPatients(uid) {
+            if (!db || !uid) return;
+            if (unsubscribePatients) unsubscribePatients();
+            setCloudIndicator('Sincronizando...', true);
+            unsubscribePatients = onSnapshot(
+                collection(db, 'artifacts', appId, 'users', uid, 'patients'),
+                (snapshot) => {
+                    const loaded = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    loaded.sort((a, b) => (b.ultimaConsulta || '').localeCompare(a.ultimaConsulta || ''));
+                    if (!adminUnlocked) {
+                        patients = loaded;
+                        if (patients.length > 0 && !patients.some(p => p.id === activePatientId)) {
+                            activePatientId = patients[0].id;
+                        }
+                        renderCrmTable();
+                    }
+                    setCloudIndicator('Nuvem ativa', true);
+                },
+                (err) => {
+                    console.error('Erro ao ler pacientes da nuvem:', err);
+                    setCloudIndicator('Erro na nuvem', false);
+                }
+            );
+        }
+
+        // Salva um paciente na conta individual e espelha para o Painel Admin
+        async function savePatientToCloud(p, showMsg = false) {
+            if (!db || !currentAccount?.uid || !p?.id) return;
+            try {
+                p.ownerName = p.ownerName || currentAccount.user || '';
+                p.ownerEmail = p.ownerEmail || currentAccount.email || '';
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', p.id), p);
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${p.id}`), p).catch(() => {});
+                setCloudIndicator('Salvo na nuvem', true);
+                if (showMsg) showToast('Salvo na nuvem com sucesso!');
+            } catch (err) {
+                console.error('Erro ao salvar paciente:', err);
+                setCloudIndicator('Erro ao salvar', false);
+                if (showMsg) showToast('Erro ao salvar na nuvem.');
+            }
+        }
+
+        window.saveCurrentAccountData = async function(showMsg = true) {
+            const p = getPatient();
+            if (!p) {
+                if (showMsg) showToast('Nenhum paciente selecionado para salvar.');
+                return;
+            }
+            await savePatientToCloud(p, showMsg);
+        };
+
         function setCloudIndicator(statusText, isOnline = true) {
             const badge = document.getElementById('cloud-status-badge');
             const adminStatus = document.getElementById('admin-cloud-status');
