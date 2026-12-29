@@ -521,6 +521,53 @@
                 <!-- ABA 3: EXAMES CLÍNICOS -->
                 <section id="tab-3" class="tab-panel hidden space-y-5">
                     <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Exames Laboratoriais & Clínicos</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs no-print">
+                            <input id="exam-name" type="text" placeholder="Ex.: Glicemia em jejum" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="exam-value" type="text" placeholder="Resultado (ex.: 88 mg/dL)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="exam-ref" type="text" placeholder="Ref. (ex.: 70-99)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <button type="button" onclick="addExam()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
+                        </div>
+                        <div id="exams-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 4: RECORDATÓRIO 24H -->
+                <section id="tab-4" class="tab-panel hidden space-y-5">
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Recordatório Alimentar 24h</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs no-print">
+                            <select id="rec-meal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <option>Café da Manhã</option><option>Lanche da Manhã</option><option>Almoço</option><option>Lanche da Tarde</option><option>Jantar</option><option>Ceia</option>
+                            </select>
+                            <input id="rec-food" type="text" placeholder="Alimento consumido" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="rec-qty" type="text" placeholder="Quantidade (ex.: 2 colheres)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <button type="button" onclick="addRecall()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
+                        </div>
+                        <div id="recall-list" class="space-y-2 text-xs"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 5: IMC, GET & METAS -->
+                <section id="tab-5" class="tab-panel hidden space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="glass-card rounded-2xl p-5 shadow-sm">
+                            <span class="text-xs text-slate-500 font-semibold block">IMC Atual</span>
+                            <strong id="res-imc" class="text-3xl font-extrabold text-[#2b3e2f] block mt-1">0.00</strong>
+                            <span id="res-imc-class" class="text-xs text-emerald-700 font-semibold">Eutrofia</span>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 shadow-sm">
+                            <span class="text-xs text-slate-500 font-semibold block">Meta Hídrica (35 ml/kg)</span>
+                            <strong id="res-agua-litros" class="text-3xl font-extrabold text-[#2b3e2f] block mt-1">0.00 L/dia</strong>
+                            <span id="res-agua-ml" class="text-xs text-slate-500">0 ml/dia</span>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 shadow-sm">
+                            <span class="text-xs text-slate-500 font-semibold block">VET (Meta Calórica)</span>
+                            <strong class="text-3xl font-extrabold text-[#2b3e2f] block mt-1"><span id="res-vet">0</span> kcal</strong>
+                            <span class="text-xs text-slate-500">GET: <strong id="res-get">0</strong> • Déficit: <strong id="res-deficit">0</strong></span>
+                        </div>
+                    </div>
+
                     <div class="glass-card rounded-2xl p-6 space-y-5 text-xs">
                         <h3 class="text-sm font-bold text-[#4f6b52] uppercase">Parâmetros de Cálculo</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
