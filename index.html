@@ -77,11 +77,9 @@
 
         <div class="glass-card botanical-frame w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-xl relative z-10">
             <div class="flex flex-col items-center text-center mb-5">
-                <input type="file" id="profile-photo-input" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)">
-                <button type="button" onclick="triggerProfilePhotoUpload()" title="Clique para trocar a logo ou foto"
-                    class="group relative w-24 h-24 rounded-full bg-[#f7f9f5] border border-[#6f8a6f]/40 flex items-center justify-center overflow-hidden shadow-sm hover:border-[#4f6b52] transition mb-3 p-1">
-                    <img id="login-profile-img" src="logo-hk.png" alt="Logo HelK Nutrição"
-                        onerror="this.classList.add('hidden'); document.getElementById('login-flower-placeholder').classList.remove('hidden');"
+                <button type="button" onclick="triggerProfilePhotoUpload()" title="Clique 5x para Admin" class="w-24 h-24 rounded-full bg-white border-2 border-[#6f8a6f]/35 shadow-md overflow-hidden flex items-center justify-center p-1 mb-3">
+                    <img id="login-profile-img" src="logo-hk.jpeg" alt="Logo HelK Nutrição"
+                        onerror="if (!this.dataset.triedPng) { this.dataset.triedPng = '1'; this.src = 'logo-hk.png'; } else { this.classList.add('hidden'); document.getElementById('login-flower-placeholder').classList.remove('hidden'); }"
                         class="w-full h-full object-contain rounded-full">
                     <div id="login-flower-placeholder" class="hidden flex flex-col items-center justify-center text-[#557058]">
                         <i class="fa-solid fa-spa text-2xl"></i>
@@ -90,6 +88,10 @@
                 </button>
                 <h1 class="font-serif-title text-2xl font-semibold text-[#2d4030] tracking-tight">HelK - Nutrição</h1>
                 <p class="text-xs text-[#556b58] mt-0.5">CRM & Prontuários • Acesso Individual</p>
+                <!-- Comando secreto: 5 cliques na logo ou Ctrl+Shift+A abrem o Painel Admin -->
+                <button type="button" onclick="openAdminModal()" class="mt-2 text-[10px] text-[#6f8a6f]/70 hover:text-[#2b3e2f] underline">
+                    Acesso restrito
+                </button>
             </div>
 
             <!-- Abas Entrar / Criar Conta Separada -->
@@ -157,8 +159,8 @@
         <header class="no-print crm-topbar px-4 lg:px-6 h-14 flex items-center justify-between gap-3 shadow-md sticky top-0 z-40">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-lg bg-[#f7f9f5] border border-white/25 overflow-hidden flex items-center justify-center p-0.5">
-                    <img id="topbar-profile-img" src="logo-hk.png" alt="Logo HK"
-                        onerror="this.classList.add('hidden'); document.getElementById('topbar-flower-icon').classList.remove('hidden');"
+                    <img id="topbar-profile-img" src="logo-hk.jpeg" alt="Logo HK"
+                        onerror="if (!this.dataset.triedPng) { this.dataset.triedPng = '1'; this.src = 'logo-hk.png'; } else { this.classList.add('hidden'); document.getElementById('topbar-flower-icon').classList.remove('hidden'); }"
                         class="w-full h-full object-contain rounded-md">
                     <i id="topbar-flower-icon" class="hidden fa-solid fa-spa text-[#4f6b52] text-sm"></i>
                 </div>
@@ -183,10 +185,17 @@
 
             <!-- Usuário Logado + Ações -->
             <div class="flex items-center gap-2.5">
+                <span id="cloud-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-emerald-500/20 border border-emerald-300/30 px-2.5 py-1 rounded-full text-emerald-100" title="Sincronizado com a nuvem">
+                    <i class="fa-solid fa-cloud-check text-emerald-300"></i>
+                    <span>Nuvem ativa</span>
+                </span>
                 <span id="active-account-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-white/10 px-2.5 py-1 rounded-full text-[#e7efe4]">
                     <i class="fa-solid fa-user-check text-emerald-300"></i>
                     <span id="active-account-name">Dra. Helen</span>
                 </span>
+                <button id="top-nav-admin" type="button" onclick="openMainView('admin')" class="hidden px-3 py-1.5 rounded-lg bg-amber-300 text-[#1f2e22] text-xs font-bold hover:bg-amber-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved"></i> Admin
+                </button>
                 <button onclick="saveCurrentAccountData(true)" class="px-3 py-1.5 rounded-lg bg-[#dce7d8] text-[#243026] text-xs font-semibold hover:bg-white transition flex items-center gap-1.5">
                     <i class="fa-regular fa-floppy-disk"></i> Salvar
                 </button>
@@ -195,6 +204,71 @@
                 </button>
             </div>
         </header>
+
+        <!-- ==================== MODAL SECRETO DE ADMINISTRADOR ==================== -->
+        <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+            <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-serif-title text-lg font-semibold text-[#2b3e2f]">Painel do Administrador</h3>
+                    <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p class="text-xs text-slate-600">Digite a chave mestra para liberar o gerenciamento interno (atalho: <strong>Ctrl+Shift+A</strong>).</p>
+                <input type="password" id="admin-passcode-input" placeholder="Chave mestra"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-[#6f8a6f]/30 bg-white text-sm outline-none focus:ring-2 focus:ring-[#4f6b52]">
+                <p id="admin-auth-error" class="text-xs text-rose-600 hidden"></p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                    <button type="button" onclick="verifyAdminPasscode()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#2b3e2f] text-white hover:opacity-95">Entrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VIEW 3: PAINEL SECRETO DO ADMINISTRADOR ==================== -->
+        <div id="view-admin" class="hidden flex-1 p-4 lg:p-6 max-w-5xl mx-auto w-full space-y-5">
+            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#6f8a6f]/20 pb-4">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#2b3e2f] text-amber-200">Modo Administrador</span>
+                        <h2 class="font-serif-title text-2xl font-semibold text-[#243026] mt-1">Configurações & Diagnóstico do App</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="lockAdminMode()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">Esconder Admin</button>
+                        <button type="button" onclick="openMainView('crm')" class="px-3.5 py-2 rounded-xl bg-[#4f6b52] text-white text-xs font-semibold hover:opacity-95">Voltar ao CRM</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20">
+                        <span class="text-slate-500 block">Status da Nuvem</span>
+                        <strong id="admin-cloud-status" class="text-sm text-[#2b3e2f]">Verificando...</strong>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20">
+                        <span class="text-slate-500 block">Conta Atual</span>
+                        <strong id="admin-current-user" class="text-sm text-[#2b3e2f] truncate block">—</strong>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20">
+                        <span class="text-slate-500 block">Pacientes Carregados</span>
+                        <strong id="admin-patients-count" class="text-sm text-[#2b3e2f]">0</strong>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-white border border-[#6f8a6f]/20 space-y-2">
+                        <label class="font-bold text-[#2b3e2f] block">Nome da Marca / Clínica</label>
+                        <input id="admin-brand-input" type="text" placeholder="HelK - Nutrição"
+                            class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/30 bg-[#f9fbf8]">
+                        <button type="button" onclick="applyAdminBrand()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">Aplicar Marca</button>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-[#6f8a6f]/20 space-y-2">
+                        <label class="font-bold text-[#2b3e2f] block">Manutenção Rápida</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-[#eef3ec] text-[#2b3e2f] font-semibold hover:bg-[#dce7d8]">Exportar Backup JSON</button>
+                            <button type="button" onclick="testCloudSync()" class="px-3.5 py-2 rounded-xl bg-[#2b3e2f] text-white font-semibold hover:opacity-95">Testar Nuvem</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- ==================== VIEW 1: CRM DE PACIENTES (ESTILO DOCTOCLIQ) ==================== -->
         <div id="view-crm" class="flex-1 flex flex-col">
@@ -599,23 +673,140 @@
         let patients = [];
         let activePatientId = null;
         let currentCrmFilter = 'todos';
+        let adminUnlocked = false;
+        let logoClickCounter = 0;
+        const ADMIN_PASSCODE = 'HK-ADMIN-2026';
 
-        function getPatientsColRef(uid) {
-            return collection(db, 'artifacts', appId, 'users', uid, 'patients');
+        function setCloudIndicator(statusText, isOnline = true) {
+            const badge = document.getElementById('cloud-status-badge');
+            const adminStatus = document.getElementById('admin-cloud-status');
+            if (badge) {
+                badge.classList.toggle('hidden', !currentAccount);
+                badge.innerHTML = isOnline
+                    ? `<i class="fa-solid fa-cloud-check text-emerald-300"></i><span>${statusText}</span>`
+                    : `<i class="fa-solid fa-cloud-exclamation text-amber-300"></i><span>${statusText}</span>`;
+            }
+            if (adminStatus) adminStatus.innerText = statusText;
         }
+
+        function refreshAdminPanelStats() {
+            const uEl = document.getElementById('admin-current-user');
+            const cEl = document.getElementById('admin-patients-count');
+            const bEl = document.getElementById('admin-brand-input');
+            if (uEl) uEl.innerText = currentAccount ? `${currentAccount.user} (${currentAccount.email})` : 'Não autenticado';
+            if (cEl) cEl.innerText = String(patients.length);
+            if (bEl && !bEl.value) bEl.value = document.querySelector('.crm-topbar .font-serif-title')?.textContent || 'HelK - Nutrição';
+        }
+
+        window.openAdminModal = function() {
+            const modal = document.getElementById('admin-auth-modal');
+            const err = document.getElementById('admin-auth-error');
+            const input = document.getElementById('admin-passcode-input');
+            if (err) err.classList.add('hidden');
+            if (input) input.value = '';
+            modal?.classList.remove('hidden');
+            input?.focus();
+        };
+
+        window.closeAdminModal = function() {
+            document.getElementById('admin-auth-modal')?.classList.add('hidden');
+        };
+
+        window.verifyAdminPasscode = function() {
+            const input = document.getElementById('admin-passcode-input');
+            const err = document.getElementById('admin-auth-error');
+            if ((input?.value || '').trim() === ADMIN_PASSCODE) {
+                adminUnlocked = true;
+                closeAdminModal();
+                const adminBtn = document.getElementById('top-nav-admin');
+                if (adminBtn) adminBtn.classList.remove('hidden');
+                if (currentAccount) {
+                    openMainView('admin');
+                } else {
+                    showToast('Modo Admin liberado! Faça login para gerenciar os dados.');
+                }
+            } else if (err) {
+                err.innerText = 'Chave mestra inválida.';
+                err.classList.remove('hidden');
+            }
+        };
+
+        window.lockAdminMode = function() {
+            adminUnlocked = false;
+            document.getElementById('top-nav-admin')?.classList.add('hidden');
+            if (currentAccount) openMainView('crm');
+        };
+
+        window.applyAdminBrand = function() {
+            const val = (document.getElementById('admin-brand-input')?.value || '').trim();
+            if (!val) return;
+            document.title = `${val} | CRM & Prontuários Nutricionais`;
+            document.querySelectorAll('.font-serif-title').forEach(el => {
+                if (el.textContent.includes('HelK')) el.textContent = val;
+            });
+            showToast('Nome da marca atualizado na sessão.');
+        };
+
+        window.exportBackupJson = function() {
+            const payload = JSON.stringify({ exportedAt: new Date().toISOString(), account: currentAccount?.email || null, patients }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-helk-nutricao-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON exportado.');
+        };
+
+        window.testCloudSync = async function() {
+            if (!currentAccount?.uid) {
+                setCloudIndicator('Aguardando login', false);
+                showToast('Faça login para testar a nuvem.');
+                return;
+            }
+            const p = getPatient();
+            if (p) {
+                await savePatientToCloud(p, true);
+            } else {
+                setCloudIndicator('Nuvem conectada', true);
+                showToast('Conexão com a nuvem ativa!');
+            }
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+                e.preventDefault();
+                openAdminModal();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            const target = e.target.closest('#topbar-profile-img, #login-profile-img');
+            if (!target) return;
+            logoClickCounter += 1;
+            setTimeout(() => { logoClickCounter = 0; }, 1400);
+            if (logoClickCounter >= 5) {
+                logoClickCounter = 0;
+                openAdminModal();
+            }
+        });
 
         function listenUserPatients(uid) {
             if (!db || !uid) return;
             if (unsubscribePatients) unsubscribePatients();
+            setCloudIndicator('Sincronizando...', true);
 
             unsubscribePatients = onSnapshot(
-                getPatientsColRef(uid),
+                collection(db, 'artifacts', appId, 'users', uid, 'patients'),
                 (snapshot) => {
                     patients = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     patients.sort((a, b) => (b.ultimaConsulta || '').localeCompare(a.ultimaConsulta || ''));
                     if (patients.length > 0 && !patients.some(p => p.id === activePatientId)) {
                         activePatientId = patients[0].id;
                     }
+                    setCloudIndicator('Nuvem ativa', true);
+                    refreshAdminPanelStats();
                     renderCrmTable();
                     if (!document.getElementById('view-record').classList.contains('hidden')) {
                         renderActivePatient();
@@ -623,6 +814,7 @@
                 },
                 (err) => {
                     console.error('Erro ao sincronizar pacientes:', err);
+                    setCloudIndicator('Erro na nuvem', false);
                     showToast('Erro de permissão no banco de dados.');
                 }
             );
@@ -787,16 +979,23 @@
         };
 
         window.openMainView = function(view) {
+            if (view === 'admin' && !adminUnlocked) {
+                openAdminModal();
+                return;
+            }
             const isCrm = view === 'crm';
+            const isAdmin = view === 'admin';
             document.getElementById('view-crm').classList.toggle('hidden', !isCrm);
-            document.getElementById('view-record').classList.toggle('hidden', isCrm);
+            document.getElementById('view-record').classList.toggle('hidden', isCrm || isAdmin);
+            document.getElementById('view-admin').classList.toggle('hidden', !isAdmin);
             document.getElementById('top-nav-crm').className = isCrm
                 ? 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white'
                 : 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition';
-            document.getElementById('top-nav-record').className = !isCrm
+            document.getElementById('top-nav-record').className = (!isCrm && !isAdmin)
                 ? 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white'
                 : 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition';
-            if (isCrm) renderCrmTable();
+            if (isAdmin) refreshAdminPanelStats();
+            else if (isCrm) renderCrmTable();
             else renderActivePatient();
         };
 
