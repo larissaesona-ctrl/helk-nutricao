@@ -806,38 +806,58 @@
                 },
                 (err) => {
                     console.error('Erro ao carregar pacientes no Admin:', err);
-                    setCloudIndicator('Erro na nuvem', false);
+                    setCloudIndicator('Sem permissão no Admin (faça login ou ajuste as Regras do Firebase)', false);
                 }
             );
         }
 
-        async function savePatientToCloud(patientObj, notify = false) {
-            if (!currentAccount?.uid || !db || !patientObj?.id) return;
-            try {
-                const payload = {
-                    ...patientObj,
-                    ownerUid: currentAccount.uid,
-                    ownerName: patientObj.ownerName || currentAccount.user || 'Nutricionista',
-                    ownerEmail: patientObj.ownerEmail || currentAccount.email || ''
-                };
-                const userRef = doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', patientObj.id);
-                await setDoc(userRef, payload, { merge: true });
-                // Espelho para o Painel do Administrador acompanhar todas as contas
-                const adminRef = doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${patientObj.id}`);
-                await setDoc(adminRef, payload, { merge: true });
-                if (notify) showToast('Dados salvos na nuvem!');
-            } catch (err) {
-                console.error('Erro ao salvar paciente:', err);
-                showToast('Não foi possível salvar agora.');
+        window.lockAdminMode = function() {
+            adminUnlocked = false;
+            document.getElementById('top-nav-admin')?.classList.add('hidden');
+            if (unsubscribeAdminPatients) { unsubscribeAdminPatients(); unsubscribeAdminPatients = null; }
+            if (currentAccount) {
+                openMainView('crm');
+            } else {
+                document.getElementById('app-screen').classList.add('hidden');
+                document.getElementById('login-screen').classList.remove('hidden');
             }
-        }
+            showToast('Modo Administrador ocultado.');
+        };
 
-        window.saveCurrentAccountData = async function(notify = false) {
-            const p = getPatient();
-            if (p) {
-                await savePatientToCloud(p, notify);
-            } else if (notify) {
-                showToast('Nenhum paciente selecionado.');
+        window.testCloudSync = function() {
+            if (adminUnlocked) {
+                listenAllPatientsForAdmin();
+                showToast('Testando conexão geral da nuvem...');
+            } else if (currentAccount?.uid) {
+                listenUserPatients(currentAccount.uid);
+                showToast('Testando conexão da sua conta...');
+            } else {
+                showToast('Faça login primeiro para testar a nuvem.');
+            }
+        };
+
+        window.applyAdminBrand = function() {
+            const val = document.getElementById('admin-brand-input')?.value.trim();
+            if (!val) return;
+            const titleEl = document.querySelector('.crm-topbar .font-serif-title');
+            if (titleEl) titleEl.textContent = val;
+            const repOwner = document.getElementById('rep-owner');
+            if (repOwner) repOwner.textContent = val;
+            showToast('Nome da marca atualizado!');
+        };
+
+        window.exportBackupJson = function() {
+            try {
+                const blob = new Blob([JSON.stringify(patients, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup_helk_nutricao_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Backup JSON baixado!');
+            } catch (err) {
+                showToast('Erro ao exportar backup.');
             }
         };
 
