@@ -713,6 +713,40 @@
                                     <option value="Aveia em flocos (30g)"></option>
                                     <option value="Castanha-do-pará (2 unidades)"></option>
                                     <option value="Abacate (100g)"></option>
+                                    <option value="Lentilha cozida (100g)"></option>
+                                    <option value="Grão-de-bico cozido (100g)"></option>
+                                    <option value="Ervilha cozida (100g)"></option>
+                                    <option value="Batata-doce cozida (100g)"></option>
+                                    <option value="Batata inglesa cozida (100g)"></option>
+                                    <option value="Mandioca cozida (100g)"></option>
+                                    <option value="Tapioca (50g de goma)"></option>
+                                    <option value="Cuscuz de milho cozido (100g)"></option>
+                                    <option value="Macarrão integral cozido (100g)"></option>
+                                    <option value="Arroz branco cozido (100g)"></option>
+                                    <option value="Carne bovina magra / patinho (100g)"></option>
+                                    <option value="Peixe / tilápia grelhada (100g)"></option>
+                                    <option value="Atum em água (100g)"></option>
+                                    <option value="Sardinha assada (100g)"></option>
+                                    <option value="Queijo minas frescal (50g)"></option>
+                                    <option value="Queijo mussarela (30g)"></option>
+                                    <option value="Requeijão light (30g)"></option>
+                                    <option value="Maçã média (130g)"></option>
+                                    <option value="Mamão formosa (100g)"></option>
+                                    <option value="Manga (100g)"></option>
+                                    <option value="Morango (100g)"></option>
+                                    <option value="Uva (100g)"></option>
+                                    <option value="Melancia (100g)"></option>
+                                    <option value="Abacaxi (100g)"></option>
+                                    <option value="Couve refogada (100g)"></option>
+                                    <option value="Espinafre cozido (100g)"></option>
+                                    <option value="Tomate (100g)"></option>
+                                    <option value="Cenoura (100g)"></option>
+                                    <option value="Azeite de oliva extravirgem (10g)"></option>
+                                    <option value="Pasta de amendoim (20g)"></option>
+                                    <option value="Semente de chia (15g)"></option>
+                                    <option value="Linhaça dourada (15g)"></option>
+                                    <option value="Amêndoas (20g)"></option>
+                                    <option value="Nozes (20g)"></option>
                                 </datalist>
                             </div>
                             <input id="diet-kcal" type="number" value="150" placeholder="kcal" class="md:col-span-2 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
@@ -764,77 +798,78 @@
                                 <i class="fa-solid fa-print"></i> Imprimir / Salvar PDF
                             </button>
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">Paciente</span><strong id="rep-nome">—</strong></div>
-                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">Peso</span><strong id="rep-peso">0 kg</strong></div>
-                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">IMC</span><strong id="rep-imc">0.00</strong></div>
-                            <div class="p-3 rounded-xl bg-[#f4f7f3]"><span class="text-slate-500 block">Meta Calórica / Água</span><strong><span id="rep-vet">0 kcal</span> • <span id="rep-agua">0 L</span></strong></div>
-                        </div>
-                        <div class="pt-2">
-                            <h4 class="text-xs font-bold uppercase text-[#4f6b52] mb-2">Resumo do Plano Alimentar</h4>
-                            <div id="rep-diet-summary" class="space-y-2 text-xs"></div>
-                        </div>
-                    </div>
-                </section>
-            </main>
-        </div>
-    </div>
+        // Base ampliada Tabela TACO (valores base por 100g ou porção padrão) com 3 substituições automáticas e micronutrientes
+        const TACO_DB = [
+            { key: 'pão francês', kcal: 150, subs: ['2 fatias de pão de forma integral', '1 tapioca pequena (40g de goma) com queijo', '2 torradas integrais com requeijão light'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 45, calc: 8, iron: 0.5, mag: 12, zinc: 0.4 } },
+            { key: 'pão de forma', kcal: 130, subs: ['1 pão francês (50g)', '1 tapioca pequena (40g)', '3 col. de aveia com fruta'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 40, calc: 40, iron: 1.2, mag: 35, zinc: 1.1 } },
+            { key: 'ovo', kcal: 145, subs: ['60g de frango desfiado', '2 fatias de queijo minas', '1 lata de atum em água'], micros: { vitC: 0, vitD: 2.0, vitB12: 1.1, b9: 47, calc: 50, iron: 1.8, mag: 10, zinc: 1.1 } },
+            { key: 'banana', kcal: 89, subs: ['1 maçã média', '1 fatia de mamão', '1 pera pequena'], micros: { vitC: 10, vitD: 0, vitB12: 0, b9: 20, calc: 6, iron: 0.3, mag: 27, zinc: 0.1 } },
+            { key: 'laranja', kcal: 62, subs: ['1 mexerica média', '1 fatia de abacaxi', '1 kiwi médio'], micros: { vitC: 70, vitD: 0, vitB12: 0, b9: 40, calc: 52, iron: 0.1, mag: 13, zinc: 0.1 } },
+            { key: 'frango', kcal: 165, subs: ['100g de patinho moído', '100g de tilápia grelhada', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 0.3, b9: 4, calc: 15, iron: 1.0, mag: 29, zinc: 1.0 } },
+            { key: 'arroz integral', kcal: 124, subs: ['100g de batata-doce cozida', '100g de purê de mandioquinha', '80g de macarrão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 9, calc: 10, iron: 0.4, mag: 43, zinc: 0.6 } },
+            { key: 'arroz', kcal: 128, subs: ['100g de batata-doce cozida', '100g de arroz integral', '100g de mandioca cozida'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 4, calc: 4, iron: 0.1, mag: 12, zinc: 0.5 } },
+            { key: 'feijão', kcal: 76, subs: ['1 concha de lentilha', '1 concha de grão-de-bico', '1 concha de ervilha cozida'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 130, calc: 27, iron: 1.3, mag: 42, zinc: 0.8 } },
+            { key: 'lentilha', kcal: 93, subs: ['1 concha de feijão carioca', '1 concha de grão-de-bico', '1 concha de ervilha cozida'], micros: { vitC: 1.5, vitD: 0, vitB12: 0, b9: 181, calc: 19, iron: 3.3, mag: 36, zinc: 1.3 } },
+            { key: 'grão-de-bico', kcal: 164, subs: ['100g de lentilha cozida', '1 concha de feijão', '100g de ervilha cozida'], micros: { vitC: 1.3, vitD: 0, vitB12: 0, b9: 172, calc: 49, iron: 2.9, mag: 48, zinc: 1.5 } },
+            { key: 'ervilha', kcal: 81, subs: ['100g de lentilha cozida', '1 concha de feijão', '100g de grão-de-bico'], micros: { vitC: 14, vitD: 0, vitB12: 0, b9: 63, calc: 25, iron: 1.5, mag: 33, zinc: 1.2 } },
+            { key: 'batata-doce', kcal: 77, subs: ['100g de arroz integral', '100g de mandioca cozida', '100g de cuscuz'], micros: { vitC: 2.4, vitD: 0, vitB12: 0, b9: 6, calc: 17, iron: 0.3, mag: 17, zinc: 0.2 } },
+            { key: 'batata', kcal: 52, subs: ['100g de batata-doce', '100g de arroz branco', '80g de macarrão cozido'], micros: { vitC: 13, vitD: 0, vitB12: 0, b9: 10, calc: 5, iron: 0.3, mag: 15, zinc: 0.2 } },
+            { key: 'mandioca', kcal: 125, subs: ['100g de batata-doce', '100g de arroz integral', '100g de cuscuz'], micros: { vitC: 11, vitD: 0, vitB12: 0, b9: 22, calc: 19, iron: 0.3, mag: 18, zinc: 0.2 } },
+            { key: 'tapioca', kcal: 120, subs: ['1 pão francês (50g)', '2 fatias de pão integral', '100g de cuscuz'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 4, calc: 10, iron: 0.1, mag: 2, zinc: 0.1 } },
+            { key: 'cuscuz', kcal: 113, subs: ['1 tapioca pequena', '2 fatias de pão integral', '100g de batata-doce'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 9, calc: 8, iron: 0.4, mag: 18, zinc: 0.3 } },
+            { key: 'macarrão', kcal: 124, subs: ['100g de arroz integral', '100g de batata-doce', '100g de mandioca'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 7, calc: 15, iron: 1.0, mag: 30, zinc: 0.8 } },
+            { key: 'brócolis', kcal: 34, subs: ['100g de couve-flor cozida', '100g de vagem refogada', '1 prato de espinafre'], micros: { vitC: 65, vitD: 0, vitB12: 0, b9: 108, calc: 47, iron: 0.7, mag: 21, zinc: 0.4 } },
+            { key: 'couve', kcal: 27, subs: ['100g de espinafre cozido', '100g de brócolis', '1 prato de rúcula'], micros: { vitC: 96, vitD: 0, vitB12: 0, b9: 141, calc: 131, iron: 0.5, mag: 35, zinc: 0.4 } },
+            { key: 'espinafre', kcal: 23, subs: ['100g de couve', '100g de brócolis', '1 prato de agrião'], micros: { vitC: 28, vitD: 0, vitB12: 0, b9: 146, calc: 99, iron: 2.7, mag: 79, zinc: 0.5 } },
+            { key: 'tomate', kcal: 18, subs: ['100g de pepino', '100g de cenoura ralada', '100g de abobrinha'], micros: { vitC: 14, vitD: 0, vitB12: 0, b9: 15, calc: 10, iron: 0.3, mag: 11, zinc: 0.2 } },
+            { key: 'cenoura', kcal: 34, subs: ['100g de beterraba', '100g de abóbora', '100g de tomate'], micros: { vitC: 6, vitD: 0, vitB12: 0, b9: 19, calc: 23, iron: 0.2, mag: 12, zinc: 0.2 } },
+            { key: 'salmão', kcal: 208, subs: ['120g de sardinha assada', '120g de atum fresco', '100g de tilápia com azeite'], micros: { vitC: 0, vitD: 11.0, vitB12: 3.2, b9: 29, calc: 12, iron: 0.8, mag: 29, zinc: 0.6 } },
+            { key: 'carne', kcal: 163, subs: ['100g de frango grelhado', '100g de tilápia', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 2.4, b9: 8, calc: 7, iron: 2.6, mag: 21, zinc: 4.5 } },
+            { key: 'patinho', kcal: 163, subs: ['100g de frango grelhado', '100g de tilápia', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 2.4, b9: 8, calc: 7, iron: 2.6, mag: 21, zinc: 4.5 } },
+            { key: 'peixe', kcal: 128, subs: ['100g de frango grelhado', '100g de patinho moído', '2 ovos cozidos'], micros: { vitC: 0, vitD: 3.1, vitB12: 1.8, b9: 24, calc: 14, iron: 0.6, mag: 34, zinc: 0.4 } },
+            { key: 'tilápia', kcal: 128, subs: ['100g de frango grelhado', '100g de patinho moído', '2 ovos cozidos'], micros: { vitC: 0, vitD: 3.1, vitB12: 1.8, b9: 24, calc: 14, iron: 0.6, mag: 34, zinc: 0.4 } },
+            { key: 'atum', kcal: 116, subs: ['100g de frango desfiado', '100g de sardinha', '2 ovos cozidos'], micros: { vitC: 0, vitD: 2.0, vitB12: 2.5, b9: 4, calc: 11, iron: 1.0, mag: 30, zinc: 0.8 } },
+            { key: 'sardinha', kcal: 164, subs: ['100g de salmão', '100g de atum', '100g de tilápia'], micros: { vitC: 0, vitD: 4.8, vitB12: 8.9, b9: 10, calc: 382, iron: 2.9, mag: 39, zinc: 1.3 } },
+            { key: 'leite', kcal: 72, subs: ['1 pote de iogurte natural', '200ml de bebida vegetal fortificada', '1 fatia de queijo branco'], micros: { vitC: 0, vitD: 2.2, vitB12: 1.0, b9: 10, calc: 240, iron: 0.1, mag: 22, zinc: 0.8 } },
+            { key: 'iogurte', kcal: 100, subs: ['200ml de leite desnatado', '150ml de kefir', '2 col. de queijo cottage'], micros: { vitC: 0, vitD: 1.5, vitB12: 0.9, b9: 12, calc: 200, iron: 0.1, mag: 19, zinc: 0.9 } },
+            { key: 'queijo minas', kcal: 132, subs: ['2 ovos cozidos', '30g de queijo mussarela', '2 col. de ricota'], micros: { vitC: 0, vitD: 0.5, vitB12: 0.8, b9: 15, calc: 290, iron: 0.1, mag: 10, zinc: 1.2 } },
+            { key: 'mussarela', kcal: 99, subs: ['50g de queijo minas', '1 fatia de queijo prato', '2 col. de requeijão light'], micros: { vitC: 0, vitD: 0.1, vitB12: 0.7, b9: 2, calc: 150, iron: 0.1, mag: 6, zinc: 0.9 } },
+            { key: 'requeijão', kcal: 54, subs: ['2 col. de ricota', '2 col. de cottage', '1 fatia de queijo minas'], micros: { vitC: 0, vitD: 0, vitB12: 0.2, b9: 3, calc: 60, iron: 0, mag: 4, zinc: 0.2 } },
+            { key: 'aveia', kcal: 117, subs: ['30g de granola sem açúcar', '2 col. de farelo de trigo', '1 fatia de pão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 17, calc: 16, iron: 1.4, mag: 53, zinc: 1.2 } },
+            { key: 'castanha', kcal: 66, subs: ['5 amêndoas', '3 nozes', '1 col. de pasta de amendoim'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 3, calc: 16, iron: 0.2, mag: 37, zinc: 0.4 } },
+            { key: 'amêndoa', kcal: 116, subs: ['2 castanhas-do-pará', '20g de nozes', '20g de pasta de amendoim'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 9, calc: 53, iron: 0.7, mag: 54, zinc: 0.6 } },
+            { key: 'nozes', kcal: 131, subs: ['20g de amêndoas', '2 castanhas-do-pará', '20g de pasta de amendoim'], micros: { vitC: 0.3, vitD: 0, vitB12: 0, b9: 20, calc: 20, iron: 0.6, mag: 32, zinc: 0.6 } },
+            { key: 'pasta de amendoim', kcal: 118, subs: ['20g de amêndoas', '2 castanhas-do-pará', '30g de abacate'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 17, calc: 10, iron: 0.4, mag: 34, zinc: 0.6 } },
+            { key: 'azeite', kcal: 88, subs: ['50g de abacate', '15g de castanhas', '15g de sementes'], micros: { vitC: 0, vitD: 0, vitB12: 0, b9: 0, calc: 0, iron: 0, mag: 0, zinc: 0 } },
+            { key: 'chia', kcal: 73, subs: ['15g de linhaça', '15g de aveia', '10g de castanhas'], micros: { vitC: 0.2, vitD: 0, vitB12: 0, b9: 7, calc: 95, iron: 1.1, mag: 50, zinc: 0.7 } },
+            { key: 'linhaça', kcal: 80, subs: ['15g de chia', '15g de aveia', '10g de nozes'], micros: { vitC: 0.1, vitD: 0, vitB12: 0, b9: 13, calc: 38, iron: 0.9, mag: 59, zinc: 0.7 } },
+            { key: 'abacate', kcal: 160, subs: ['1 col. de azeite extravirgem', '15g de castanhas', '2 col. de coco ralado'], micros: { vitC: 10, vitD: 0, vitB12: 0, b9: 81, calc: 12, iron: 0.6, mag: 29, zinc: 0.6 } },
+            { key: 'maçã', kcal: 56, subs: ['1 banana pequena', '1 pera média', '1 fatia de mamão'], micros: { vitC: 4.6, vitD: 0, vitB12: 0, b9: 3, calc: 6, iron: 0.1, mag: 5, zinc: 0.1 } },
+            { key: 'mamão', kcal: 45, subs: ['1 fatia de melão', '1 banana pequena', '1 maçã média'], micros: { vitC: 61, vitD: 0, vitB12: 0, b9: 37, calc: 20, iron: 0.3, mag: 21, zinc: 0.1 } },
+            { key: 'manga', kcal: 64, subs: ['1 fatia de abacaxi', '1 banana', '1 fatia de mamão'], micros: { vitC: 36, vitD: 0, vitB12: 0, b9: 43, calc: 11, iron: 0.2, mag: 10, zinc: 0.1 } },
+            { key: 'morango', kcal: 30, subs: ['1 kiwi', '1 laranja', '100g de melancia'], micros: { vitC: 59, vitD: 0, vitB12: 0, b9: 24, calc: 16, iron: 0.4, mag: 13, zinc: 0.1 } },
+            { key: 'uva', kcal: 53, subs: ['1 maçã pequena', '100g de morango', '1 pera pequena'], micros: { vitC: 4, vitD: 0, vitB12: 0, b9: 2, calc: 10, iron: 0.4, mag: 7, zinc: 0.1 } },
+            { key: 'melancia', kcal: 33, subs: ['100g de melão', '100g de morango', '1 fatia de abacaxi'], micros: { vitC: 8, vitD: 0, vitB12: 0, b9: 3, calc: 7, iron: 0.2, mag: 10, zinc: 0.1 } },
+            { key: 'abacaxi', kcal: 48, subs: ['1 laranja', '100g de manga', '1 fatia de melão'], micros: { vitC: 48, vitD: 0, vitB12: 0, b9: 18, calc: 13, iron: 0.3, mag: 12, zinc: 0.1 } }
+        ];
 
-    <!-- ==================== SCRIPT FIREBASE AUTH + FIRESTORE ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            createUserWithEmailAndPassword,
-            signInWithEmailAndPassword,
-            signOut,
-            updateProfile,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            setDoc,
-            collection,
-            onSnapshot,
-            deleteDoc
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'helk-nutricao-app';
-        const defaultFirebaseConfig = {
-            apiKey: "AIzaSyCXMqKQUCyupUZx-fLabOovLwPGxqWNSSE",
-            authDomain: "helk---nutri.firebaseapp.com",
-            projectId: "helk---nutri",
-            storageBucket: "helk---nutri.firebasestorage.app",
-            messagingSenderId: "404081981116",
-            appId: "1:404081981116:web:a46326262df2707ece42b9",
-            measurementId: "G-523106LC3C"
-        };
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : defaultFirebaseConfig;
-
-        const fbApp = initializeApp(firebaseConfig);
-        const auth = getAuth(fbApp);
-        const db = getFirestore(fbApp);
-
-        let unsubscribePatients = null;
-        let unsubscribeAdminPatients = null;
-        let currentAccount = null;
-        let patients = [];
-        let activePatientId = null;
-        let currentCrmFilter = 'todos';
-        let adminUnlocked = false;
-        let logoClickCounter = 0;
-        let logoClickTimer = null;
-        const ADMIN_PASSCODE = 'HK-ADMIN-2026';
-
-        // Atalho Ctrl+Shift+A para abrir Painel Admin
-        window.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
-                e.preventDefault();
-                openAdminModal();
-            }
+        function findTacoData(text) {
+            const lower = (text || '').toLowerCase();
+            const found = TACO_DB.find(t => lower.includes(t.key));
+            if (!found) return { kcal: 0, subs: [], micros: {} };
+            // Se a nutricionista digitar a quantidade em gramas (ex: "lentilha 150g"), calcula proporcionalmente
+            const matchG = lower.match(/(\d+(?:[.,]\d+)?)\s*g\b/);
+            const factor = matchG ? (parseFloat(matchG[1].replace(',', '.')) / 100) : 1;
+            const scaledMicros = {};
+            Object.keys(found.micros || {}).forEach(k => {
+                scaledMicros[k] = (found.micros[k] || 0) * factor;
+            });
+            return {
+                kcal: Math.round(found.kcal * factor),
+                subs: found.subs,
+                micros: scaledMicros
+            };
+        }
         });
 
         // 5 cliques na logo para abrir Painel Admin
