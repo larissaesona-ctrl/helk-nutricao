@@ -679,16 +679,76 @@
                 <!-- ABA 6: PLANO ALIMENTAR -->
                 <section id="tab-6" class="tab-panel hidden space-y-5">
                     <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
-                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Plano Alimentar</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs no-print">
-                            <select id="diet-meal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                                <option>Café da Manhã</option><option>Lanche da Manhã</option><option>Almoço</option><option>Lanche da Tarde</option><option>Jantar</option><option>Ceia</option>
+                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">
+                            <i class="fa-solid fa-utensils mr-1"></i> Montar Plano Alimentar (com 3 substituições automáticas)
+                        </h3>
+
+                        <!-- Seleção de refeição, alimento (TACO) e kcal -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 text-xs no-print">
+                            <select id="diet-meal" class="md:col-span-3 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                                <option value="Desjejum">Desjejum</option>
+                                <option value="Café da Manhã">Café da Manhã</option>
+                                <option value="Lanche da Manhã">Lanche da Manhã</option>
+                                <option value="Almoço">Almoço</option>
+                                <option value="Lanche da Tarde">Lanche da Tarde</option>
+                                <option value="Jantar">Jantar</option>
+                                <option value="Ceia">Ceia</option>
                             </select>
-                            <input id="diet-item" type="text" placeholder="Ex.: 2 ovos + 1 fatia pão integral" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                            <input id="diet-kcal" type="number" placeholder="kcal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                            <button type="button" onclick="addDietItem()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
+                            <div class="md:col-span-5 relative">
+                                <input id="diet-item" type="text" list="taco-foods-list" oninput="onDietFoodInput(this.value)" placeholder="Ex.: Pão francês (50g), Ovo cozido, Banana..."
+                                    class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <datalist id="taco-foods-list">
+                                    <option value="Pão francês (1 unidade - 50g)"></option>
+                                    <option value="Pão de forma integral (2 fatias)"></option>
+                                    <option value="Ovo cozido (2 unidades)"></option>
+                                    <option value="Banana prata (1 unidade - 80g)"></option>
+                                    <option value="Laranja pera (1 unidade - 150g)"></option>
+                                    <option value="Peito de frango grelhado (100g)"></option>
+                                    <option value="Arroz integral cozido (4 col. sopa - 100g)"></option>
+                                    <option value="Feijão carioca cozido (1 concha - 86g)"></option>
+                                    <option value="Brócolis cozido (100g)"></option>
+                                    <option value="Salmão grelhado (100g)"></option>
+                                    <option value="Leite desnatado (200ml)"></option>
+                                    <option value="Iogurte natural (170g)"></option>
+                                    <option value="Aveia em flocos (30g)"></option>
+                                    <option value="Castanha-do-pará (2 unidades)"></option>
+                                    <option value="Abacate (100g)"></option>
+                                </datalist>
+                            </div>
+                            <input id="diet-kcal" type="number" value="150" placeholder="kcal" class="md:col-span-2 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                            <button type="button" onclick="addDietItem()" class="md:col-span-2 px-4 py-2.5 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95 transition">
+                                + Incluir
+                            </button>
                         </div>
-                        <div id="diet-list" class="space-y-2 text-xs"></div>
+
+                        <!-- Bloco de Receita Saudável Opcional (PDF/DOC) -->
+                        <div class="p-4 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20 space-y-2.5 no-print">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-[#4f6b52] block">
+                                <i class="fa-solid fa-paperclip mr-1"></i> Receita Saudável Opcional (Anexar ficha PDF/DOC)
+                            </span>
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 text-xs items-center">
+                                <input id="recipe-file" type="file" accept=".pdf,.doc,.docx,image/*" class="md:col-span-4 text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-[#2b3e2f] hover:file:bg-[#e7efe4]">
+                                <input id="recipe-name" type="text" placeholder="Nome da receita" class="md:col-span-4 px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <input id="recipe-portion" type="text" value="1" placeholder="Porção" class="md:col-span-1 px-2.5 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white text-center">
+                                <button type="button" onclick="addRecipeAttachment()" class="md:col-span-3 px-3 py-2 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-700 transition">
+                                    + Anexar à Dieta
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Lista de itens do plano alimentar -->
+                        <div id="diet-list" class="space-y-2.5 text-xs"></div>
+                    </div>
+
+                    <!-- COBERTURA DE MICRONUTRIENTES (DRI & RDA) -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide flex items-center gap-2">
+                                <i class="fa-solid fa-capsules"></i> Cobertura de Micronutrientes (DRI & RDA)
+                            </h3>
+                            <p id="micro-ref-label" class="text-xs text-slate-500 mt-0.5">Referência DRI/RDA para Feminino, 30 anos.</p>
+                        </div>
+                        <div id="micronutrients-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
                     </div>
                 </section>
 
@@ -1537,21 +1597,156 @@
             const item = document.getElementById('diet-item').value.trim();
             const kcal = parseFloat(document.getElementById('diet-kcal').value) || 0;
             if (!item) return;
-            p.diet = p.diet || []; p.diet.push({ meal, item, kcal });
+
+            const tacoInfo = findTacoData(item);
+            p.diet = p.diet || [];
+            p.diet.push({
+                meal,
+                item,
+                kcal: kcal || tacoInfo.kcal || 0,
+                subs: tacoInfo.subs || [],
+                micros: tacoInfo.micros || {},
+                isRecipe: false
+            });
             document.getElementById('diet-item').value = '';
-            savePatientToCloud(p, false); renderDiet();
+            savePatientToCloud(p, false);
+            renderDiet();
         };
+
+        // Base simplificada Tabela TACO com 3 substituições automáticas e micronutrientes
+        const TACO_DB = [
+            { key: 'pão francês', kcal: 150, subs: ['2 fatias de pão de forma integral', '1 tapioca pequena (40g de goma) com queijo', '2 torradas integrais com requeijão light'], micros: { vitC: 0, vitD: 0, vitB12: 0, calc: 8, iron: 0.5, mag: 12, zinc: 0.4 } },
+            { key: 'pão de forma', kcal: 130, subs: ['1 pão francês (50g)', '1 tapioca pequena (40g)', '3 col. de aveia com fruta'], micros: { vitC: 0, vitD: 0, vitB12: 0, calc: 40, iron: 1.2, mag: 35, zinc: 1.1 } },
+            { key: 'ovo', kcal: 145, subs: ['60g de frango desfiado', '2 fatias de queijo minas', '1 lata de atum em água'], micros: { vitC: 0, vitD: 2.0, vitB12: 1.1, calc: 50, iron: 1.8, mag: 10, zinc: 1.1 } },
+            { key: 'banana', kcal: 89, subs: ['1 maçã média', '1 fatia de mamão', '1 pera pequena'], micros: { vitC: 10, vitD: 0, vitB12: 0, calc: 6, iron: 0.3, mag: 27, zinc: 0.1 } },
+            { key: 'laranja', kcal: 62, subs: ['1 mexerica média', '1 fatia de abacaxi', '1 kiwi médio'], micros: { vitC: 70, vitD: 0, vitB12: 0, calc: 52, iron: 0.1, mag: 13, zinc: 0.1 } },
+            { key: 'frango', kcal: 165, subs: ['100g de patinho moído', '100g de tilápia grelhada', '2 ovos cozidos'], micros: { vitC: 0, vitD: 0.1, vitB12: 0.3, calc: 15, iron: 1.0, mag: 29, zinc: 1.0 } },
+            { key: 'arroz', kcal: 124, subs: ['100g de batata-doce cozida', '100g de purê de mandioquinha', '80g de macarrão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, calc: 10, iron: 0.4, mag: 43, zinc: 0.6 } },
+            { key: 'feijão', kcal: 76, subs: ['1 concha de lentilha', '1 concha de grão-de-bico', '1 concha de ervilha cozida'], micros: { vitC: 0, vitD: 0, vitB12: 0, calc: 27, iron: 1.3, mag: 42, zinc: 0.8 } },
+            { key: 'brócolis', kcal: 34, subs: ['100g de couve-flor cozida', '100g de vagem refogada', '1 prato de espinafre'], micros: { vitC: 65, vitD: 0, vitB12: 0, calc: 47, iron: 0.7, mag: 21, zinc: 0.4 } },
+            { key: 'salmão', kcal: 208, subs: ['120g de sardinha assada', '120g de atum fresco', '100g de tilápia com azeite'], micros: { vitC: 0, vitD: 11.0, vitB12: 3.2, calc: 12, iron: 0.8, mag: 29, zinc: 0.6 } },
+            { key: 'leite', kcal: 72, subs: ['1 pote de iogurte natural', '200ml de bebida vegetal fortificada', '1 fatia de queijo branco'], micros: { vitC: 0, vitD: 2.2, vitB12: 1.0, calc: 240, iron: 0.1, mag: 22, zinc: 0.8 } },
+            { key: 'iogurte', kcal: 100, subs: ['200ml de leite desnatado', '150ml de kefir', '2 col. de queijo cottage'], micros: { vitC: 0, vitD: 1.5, vitB12: 0.9, calc: 200, iron: 0.1, mag: 19, zinc: 0.9 } },
+            { key: 'aveia', kcal: 117, subs: ['30g de granola sem açúcar', '2 col. de farelo de trigo', '1 fatia de pão integral'], micros: { vitC: 0, vitD: 0, vitB12: 0, calc: 16, iron: 1.4, mag: 53, zinc: 1.2 } },
+            { key: 'castanha', kcal: 66, subs: ['5 amêndoas', '3 nozes', '1 col. de pasta de amendoim'], micros: { vitC: 0, vitD: 0, vitB12: 0, calc: 16, iron: 0.2, mag: 37, zinc: 0.4 } },
+            { key: 'abacate', kcal: 160, subs: ['1 col. de azeite extravirgem', '15g de castanhas', '2 col. de coco ralado'], micros: { vitC: 10, vitD: 0, vitB12: 0, calc: 12, iron: 0.6, mag: 29, zinc: 0.6 } }
+        ];
+
+        function findTacoData(text) {
+            const lower = (text || '').toLowerCase();
+            return TACO_DB.find(t => lower.includes(t.key)) || { kcal: 0, subs: [], micros: {} };
+        }
+
+        window.onDietFoodInput = function(val) {
+            const info = findTacoData(val);
+            if (info && info.kcal > 0) {
+                const kcalEl = document.getElementById('diet-kcal');
+                if (kcalEl) kcalEl.value = info.kcal;
+            }
+        };
+
+        window.addRecipeAttachment = function() {
+            const p = getPatient(); if (!p) return;
+            const fileInput = document.getElementById('recipe-file');
+            const nameInput = document.getElementById('recipe-name');
+            const portion = document.getElementById('recipe-portion')?.value.trim() || '1';
+            const file = fileInput?.files?.[0];
+            const recipeName = (nameInput?.value || '').trim() || file?.name || 'Receita saudável';
+            if (!file && !(nameInput?.value || '').trim()) {
+                showToast('Selecione um arquivo ou digite o nome da receita.');
+                return;
+            }
+            p.diet = p.diet || [];
+            p.diet.push({
+                meal: document.getElementById('diet-meal')?.value || 'Receita',
+                item: `${recipeName} (${portion} porção${portion === '1' ? '' : 'ões'})`,
+                kcal: 0,
+                subs: [],
+                micros: {},
+                isRecipe: true,
+                fileName: file ? file.name : ''
+            });
+            if (nameInput) nameInput.value = '';
+            if (fileInput) fileInput.value = '';
+            savePatientToCloud(p, false);
+            renderDiet();
+            showToast('Receita anexada à dieta!');
+        };
+
         window.renderDiet = function() {
             const p = getPatient(); if (!p) return;
-            const html = (p.diet || []).map((d, i) => `
-                <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
-                    <div><strong>${d.meal}:</strong> ${d.item} <span class="text-[#4f6b52] font-semibold">(${d.kcal} kcal)</span></div>
-                    <button type="button" onclick="getPatient().diet.splice(${i},1);saveCurrentAccountData(false);renderDiet();" class="text-slate-400 hover:text-rose-600 no-print"><i class="fa-solid fa-trash"></i></button>
+            const list = p.diet || [];
+            const html = list.map((d, i) => `
+                <div class="p-3 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15 space-y-1">
+                    <div class="flex justify-between items-center gap-2">
+                        <div>
+                            <strong class="text-[#2b3e2f]">${d.meal}:</strong> ${d.item}
+                            ${d.isRecipe
+                                ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-700"><i class="fa-solid fa-file-pdf mr-1"></i>Receita${d.fileName ? ` • ${d.fileName}` : ''}</span>`
+                                : `<span class="text-[#4f6b52] font-semibold">(${d.kcal} kcal)</span>`
+                            }
+                        </div>
+                        <button type="button" onclick="getPatient().diet.splice(${i},1);saveCurrentAccountData(false);renderDiet();" class="text-rose-600 hover:underline text-[11px] font-semibold no-print">Remover</button>
+                    </div>
+                    ${(d.subs && d.subs.length)
+                        ? `<p class="text-[11px] text-slate-500"><strong>Substituições:</strong> ${d.subs.join(' • ')}</p>`
+                        : ''
+                    }
                 </div>
             `).join('');
             document.getElementById('diet-list').innerHTML = html || '<p class="text-slate-400">Nenhum item adicionado ainda.</p>';
             document.getElementById('rep-diet-summary').innerHTML = html || '<p class="text-slate-400">Plano alimentar vazio.</p>';
+            renderMicronutrients(p);
         };
-    </script>
-</body>
-</html>
+
+        function renderMicronutrients(p) {
+            const grid = document.getElementById('micronutrients-grid');
+            const refLabel = document.getElementById('micro-ref-label');
+            if (!grid || !p) return;
+
+            const isM = p.sexo === 'M';
+            const idade = parseInt(p.idade) || 30;
+            if (refLabel) {
+                refLabel.innerText = `Referência DRI/RDA para ${isM ? 'Masculino' : 'Feminino'}, ${idade} anos.`;
+            }
+
+            const totals = { vitC: 0, vitD: 0, vitB12: 0, calc: 0, iron: 0, mag: 0, zinc: 0 };
+            (p.diet || []).forEach(d => {
+                const m = d.micros || findTacoData(d.item).micros || {};
+                Object.keys(totals).forEach(k => { totals[k] += (parseFloat(m[k]) || 0); });
+            });
+
+            const specs = [
+                { key: 'vitC', label: 'Vitamina C', unit: 'mg', target: isM ? 90 : 75 },
+                { key: 'vitD', label: 'Vitamina D', unit: 'mcg', target: idade > 70 ? 20 : 15 },
+                { key: 'vitB12', label: 'Vitamina B12', unit: 'mcg', target: 2.4 },
+                { key: 'calc', label: 'Cálcio', unit: 'mg', target: idade > 50 ? 1200 : 1000 },
+                { key: 'iron', label: 'Ferro', unit: 'mg', target: isM || idade > 50 ? 8 : 18 },
+                { key: 'mag', label: 'Magnésio', unit: 'mg', target: isM ? 400 : 310 },
+                { key: 'zinc', label: 'Zinco', unit: 'mg', target: isM ? 11 : 8 }
+            ];
+
+            grid.innerHTML = specs.map(s => {
+                const val = totals[s.key] || 0;
+                const pct = Math.min(100, Math.round((val / s.target) * 100));
+                const missing = Math.max(0, s.target - val);
+                const ok = missing <= 0;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/15 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <strong class="text-[#2b3e2f]">${s.label}</strong>
+                            <span class="text-[11px] font-bold ${ok ? 'text-emerald-700' : 'text-rose-600'}">
+                                ${ok ? 'Meta atingida ✓' : `Falta ${missing.toFixed(2)} ${s.unit}`}
+                            </span>
+                        </div>
+                        <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-[#6f8a6f]/15">
+                            <div class="h-full rounded-full ${ok ? 'bg-emerald-500' : 'bg-[#4f6b52]'}" style="width:${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-500">
+                            <span>Plano: ${val.toFixed(2)} ${s.unit}</span>
+                            <span>Meta: ${s.target.toFixed(2)} ${s.unit}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
