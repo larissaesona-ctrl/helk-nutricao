@@ -521,75 +521,75 @@
                 <!-- ABA 3: EXAMES CLÍNICOS -->
                 <section id="tab-3" class="tab-panel hidden space-y-5">
                     <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
-                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Exames Laboratoriais</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
-                            <input id="exam-name" type="text" placeholder="Ex.: Glicemia" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                            <input id="exam-value" type="text" placeholder="Resultado (ex.: 88 mg/dL)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                            <input id="exam-ref" type="text" placeholder="Referência (ex.: 70-99)" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                            <button type="button" onclick="addExam()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
-                        </div>
-                        <div id="exams-list" class="space-y-2 text-xs"></div>
-                    </div>
-                </section>
-
-                <!-- ABA 4: RECORDATÓRIO 24H -->
-                <section id="tab-4" class="tab-panel hidden space-y-5">
-                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
-                        <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide">Recordatório Alimentar 24h</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
-                            <select id="rec-meal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                                <option>Café da Manhã</option><option>Lanche da Manhã</option><option>Almoço</option><option>Lanche da Tarde</option><option>Jantar</option><option>Ceia</option>
-                            </select>
-                            <input id="rec-food" type="text" placeholder="Alimento" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                            <input id="rec-qty" type="text" placeholder="Quantidade" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                            <button type="button" onclick="addRecall()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Adicionar</button>
-                        </div>
-                        <div id="recall-list" class="space-y-2 text-xs"></div>
-                    </div>
-                </section>
-
-                <!-- ABA 5: IMC, GET & METAS -->
-                <section id="tab-5" class="tab-panel hidden space-y-5">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                        <div class="glass-card rounded-2xl p-5 space-y-1">
-                            <span class="text-slate-500 font-semibold">IMC Atual</span>
-                            <div id="res-imc" class="text-2xl font-extrabold text-[#2b3e2f]">0.00</div>
-                            <span id="res-imc-class" class="text-[11px] font-semibold text-[#4f6b52]">—</span>
-                        </div>
-                        <div class="glass-card rounded-2xl p-5 space-y-1">
-                            <span class="text-slate-500 font-semibold">Meta Hídrica (35 ml/kg)</span>
-                            <div id="res-agua-litros" class="text-2xl font-extrabold text-[#2b3e2f]">0.00 L/dia</div>
-                            <span id="res-agua-ml" class="text-[11px] text-slate-500">0 ml/dia</span>
-                        </div>
-                        <div class="glass-card rounded-2xl p-5 space-y-1">
-                            <span class="text-slate-500 font-semibold">VET (Meta Calórica)</span>
-                            <div class="text-2xl font-extrabold text-[#2b3e2f]"><span id="res-vet">0</span> kcal</div>
-                            <span class="text-[11px] text-slate-500">GET: <strong id="res-get">0</strong> | Déficit: <strong id="res-deficit">0</strong></span>
-                        </div>
-                    </div>
-
-                    <div class="glass-card rounded-2xl p-6 space-y-4 text-xs">
+                    <div class="glass-card rounded-2xl p-6 space-y-5 text-xs">
                         <h3 class="text-sm font-bold text-[#4f6b52] uppercase">Parâmetros de Cálculo</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block font-semibold text-slate-600 mb-1">Fator Atividade (NAF)</label>
-                                <select id="calc-naf" onchange="recalcAll()" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                                    <option value="1.2">Sedentário (1.2)</option>
-                                    <option value="1.375" selected>Levemente ativo (1.375)</option>
-                                    <option value="1.55">Moderadamente ativo (1.55)</option>
-                                    <option value="1.725">Muito ativo (1.725)</option>
+                                <label class="block font-semibold text-slate-600 mb-1">Equação</label>
+                                <select id="calc-equation" onchange="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                                    <option value="eer_normal" selected>EER / IOM (Peso Normal)</option>
+                                    <option value="eer_over">EER / IOM (Sobrepeso / Obesidade)</option>
+                                    <option value="mifflin">Mifflin-St Jeor</option>
+                                    <option value="harris">Harris-Benedict (Revisada)</option>
+                                    <option value="fao">FAO / OMS</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block font-semibold text-slate-600 mb-1">Déficit / Superávit (kcal)</label>
-                                <input id="calc-deficit" type="number" value="500" oninput="recalcAll()" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <label class="block font-semibold text-slate-600 mb-1">NAF / FAF</label>
+                                <input id="calc-naf" type="number" step="0.01" value="1.00" oninput="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
                             </div>
                             <div>
-                                <label class="block font-semibold text-slate-600 mb-1">IMC Alvo (Meta de Peso)</label>
-                                <input id="target-imc" type="number" step="0.5" value="24" oninput="recalcAll()" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                                <span class="text-[11px] text-slate-500 block mt-1">Peso Alvo: <strong id="res-peso-alvo">0 kg</strong></span>
+                                <label class="block font-semibold text-slate-600 mb-1">Efeito Térmico (ETA)</label>
+                                <select id="calc-eta" onchange="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                                    <option value="0" selected>Não se aplica (0%)</option>
+                                    <option value="0.05">5% (Dieta leve)</option>
+                                    <option value="0.10">10% (Padrão)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Método de Ajuste</label>
+                                <select id="calc-method" onchange="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                                    <option value="venta" selected>Método VENTA (7.700 kcal/kg)</option>
+                                    <option value="fixo">Déficit / Superávit Fixo (kcal)</option>
+                                </select>
                             </div>
                         </div>
+
+                        <!-- Linha do Método VENTA -->
+                        <div id="venta-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Meta de peso (kg a perder)</label>
+                                <input id="calc-meta-kg" type="number" step="0.1" value="2" oninput="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">Período (dias)</label>
+                                <input id="calc-periodo-dias" type="number" value="30" oninput="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                            </div>
+                        </div>
+
+                        <!-- Linha de Déficit Fixo (aparece se selecionar Método Fixo) -->
+                        <div id="fixo-fields" class="hidden">
+                            <label class="block font-semibold text-slate-600 mb-1">Déficit / Superávit Fixo (kcal/dia)</label>
+                            <input id="calc-deficit" type="number" value="500" oninput="recalcAll()" class="w-full md:w-1/2 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                        </div>
+
+                        <!-- IMC Alvo Clínico -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-[#6f8a6f]/15">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">IMC Alvo Clínico (kg/m²)</label>
+                                <input id="target-imc" type="number" step="0.1" value="24.0" oninput="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/70 flex flex-col justify-center">
+                                <span class="text-[11px] text-rose-800/80 font-medium">Peso correspondente ao IMC alvo</span>
+                                <strong id="res-peso-alvo" class="text-lg font-extrabold text-rose-700 mt-0.5">0.00 kg</strong>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20 flex flex-col justify-center">
+                                <span class="text-[11px] text-slate-500 font-medium">Diferença até a meta</span>
+                                <strong id="res-peso-diff" class="text-lg font-extrabold text-[#2b3e2f] mt-0.5">0.00 kg</strong>
+                            </div>
+                        </div>
+
+                        <!-- Macronutrientes -->
                         <div class="grid grid-cols-3 gap-3 pt-2">
                             <div class="p-3 rounded-xl bg-[#f4f7f3]">
                                 <label class="font-semibold text-slate-600 block mb-1">CHO (%)</label>
@@ -1321,12 +1321,63 @@
             const sumDobras = Object.values(p.dobras || {}).reduce((a, b) => a + (parseFloat(b) || 0), 0);
             document.getElementById('res-dobras-soma').innerText = `${sumDobras.toFixed(1)} mm`;
 
-            const tmb = p.sexo === 'M'
-                ? (10 * peso) + (6.25 * altCm) - (5 * (p.idade || 0)) + 5
-                : (10 * peso) + (6.25 * altCm) - (5 * (p.idade || 0)) - 161;
-            const naf = parseFloat(document.getElementById('calc-naf')?.value) || 1.25;
-            const get = tmb * naf;
-            const deficit = parseFloat(document.getElementById('calc-deficit')?.value) || 0;
+            const eq = document.getElementById('calc-equation')?.value || 'eer_normal';
+            const naf = parseFloat(document.getElementById('calc-naf')?.value) || 1.0;
+            const eta = parseFloat(document.getElementById('calc-eta')?.value) || 0;
+            const method = document.getElementById('calc-method')?.value || 'venta';
+            const idade = parseFloat(p.idade) || 30;
+            const isM = p.sexo === 'M';
+
+            // Mostra ou esconde campos conforme o Método de Ajuste
+            document.getElementById('venta-fields')?.classList.toggle('hidden', method !== 'venta');
+            document.getElementById('fixo-fields')?.classList.toggle('hidden', method !== 'fixo');
+
+            // Cálculo do GET de acordo com a equação selecionada
+            let getBase = 0;
+            if (eq === 'eer_normal') {
+                getBase = isM
+                    ? 662 - (9.53 * idade) + naf * (15.91 * peso + 539.6 * altM)
+                    : 354 - (6.91 * idade) + naf * (9.36 * peso + 726 * altM);
+            } else if (eq === 'eer_over') {
+                getBase = isM
+                    ? 1086 - (10.1 * idade) + naf * (13.7 * peso + 416 * altM)
+                    : 448 - (7.95 * idade) + naf * (11.4 * peso + 619 * altM);
+            } else if (eq === 'mifflin') {
+                const tmb = isM
+                    ? (10 * peso) + (6.25 * altCm) - (5 * idade) + 5
+                    : (10 * peso) + (6.25 * altCm) - (5 * idade) - 161;
+                getBase = tmb * naf;
+            } else if (eq === 'harris') {
+                const tmb = isM
+                    ? 88.362 + (13.397 * peso) + (4.799 * altCm) - (5.677 * idade)
+                    : 447.593 + (9.247 * peso) + (3.098 * altCm) - (4.330 * idade);
+                getBase = tmb * naf;
+            } else if (eq === 'fao') {
+                let tmb = 0;
+                if (isM) {
+                    if (idade < 30) tmb = 15.3 * peso + 679;
+                    else if (idade < 60) tmb = 11.6 * peso + 879;
+                    else tmb = 13.5 * peso + 487;
+                } else {
+                    if (idade < 30) tmb = 14.7 * peso + 496;
+                    else if (idade < 60) tmb = 8.7 * peso + 829;
+                    else tmb = 10.5 * peso + 596;
+                }
+                getBase = tmb * naf;
+            }
+
+            const get = Math.max(0, getBase * (1 + eta));
+
+            // Déficit pelo Método VENTA (7.700 kcal/kg) ou Fixo
+            let deficit = 0;
+            if (method === 'venta') {
+                const metaKg = parseFloat(document.getElementById('calc-meta-kg')?.value) || 0;
+                const periodoDias = Math.max(1, parseFloat(document.getElementById('calc-periodo-dias')?.value) || 30);
+                deficit = (metaKg * 7700) / periodoDias;
+            } else {
+                deficit = parseFloat(document.getElementById('calc-deficit')?.value) || 0;
+            }
+
             const vet = Math.max(800, get - deficit);
 
             document.getElementById('res-get').innerText = Math.round(get);
@@ -1342,8 +1393,12 @@
             document.getElementById('res-ptn-g').innerText = `${((vet * ptnP / 100) / 4).toFixed(1)} g`;
             document.getElementById('res-lip-g').innerText = `${((vet * lipP / 100) / 9).toFixed(1)} g`;
 
-            const targetImc = parseFloat(document.getElementById('target-imc')?.value) || 25;
-            document.getElementById('res-peso-alvo').innerText = `${(targetImc * altM * altM).toFixed(1)} kg`;
+            const targetImc = parseFloat(document.getElementById('target-imc')?.value) || 24;
+            const pesoAlvo = targetImc * altM * altM;
+            const diffPeso = Math.abs(peso - pesoAlvo);
+            document.getElementById('res-peso-alvo').innerText = `${pesoAlvo.toFixed(2)} kg`;
+            const diffEl = document.getElementById('res-peso-diff');
+            if (diffEl) diffEl.innerText = `${diffPeso.toFixed(2)} kg`;
         };
 
         window.addExam = function() {
