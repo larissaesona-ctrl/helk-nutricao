@@ -775,6 +775,7 @@
                 // Abre direto o app e o painel admin mesmo sem estar logado
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('app-screen').classList.remove('hidden');
+                listenAllPatientsForAdmin();
                 openMainView('admin');
                 showToast('Painel do Administrador aberto!');
             } else if (err) {
@@ -783,91 +784,29 @@
             }
         };
 
-        window.lockAdminMode = function() {
-            adminUnlocked = false;
-            document.getElementById('top-nav-admin')?.classList.add('hidden');
-            if (currentAccount) openMainView('crm');
-        };
-
-        window.applyAdminBrand = function() {
-            const val = (document.getElementById('admin-brand-input')?.value || '').trim();
-            if (!val) return;
-            document.title = `${val} | CRM & Prontuários Nutricionais`;
-            document.querySelectorAll('.font-serif-title').forEach(el => {
-                if (el.textContent.includes('HelK')) el.textContent = val;
-            });
-            showToast('Nome da marca atualizado na sessão.');
-        };
-
-        window.exportBackupJson = function() {
-            const payload = JSON.stringify({ exportedAt: new Date().toISOString(), account: currentAccount?.email || null, patients }, null, 2);
-            const blob = new Blob([payload], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `backup-helk-nutricao-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup JSON exportado.');
-        };
-
-        window.testCloudSync = async function() {
-            if (!currentAccount?.uid) {
-                setCloudIndicator('Aguardando login', false);
-                showToast('Faça login para testar a nuvem.');
-                return;
-            }
-            const p = getPatient();
-            if (p) {
-                await savePatientToCloud(p, true);
-            } else {
-                setCloudIndicator('Nuvem conectada', true);
-                showToast('Conexão com a nuvem ativa!');
-            }
-        };
-
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-                e.preventDefault();
-                openAdminModal();
-            }
-        });
-
-        document.addEventListener('click', (e) => {
-            const target = e.target.closest('#topbar-profile-img, #login-profile-img');
-            if (!target) return;
-            logoClickCounter += 1;
-            setTimeout(() => { logoClickCounter = 0; }, 1400);
-            if (logoClickCounter >= 5) {
-                logoClickCounter = 0;
-                openAdminModal();
-            }
-        });
-
-        function listenUserPatients(uid) {
-            if (!db || !uid) return;
-            if (unsubscribePatients) unsubscribePatients();
-            setCloudIndicator('Sincronizando...', true);
-
-            unsubscribePatients = onSnapshot(
-                collection(db, 'artifacts', appId, 'users', uid, 'patients'),
+        let unsubscribeAdminPatients = null;
+        function listenAllPatientsForAdmin() {
+            if (!db) return;
+            if (unsubscribeAdminPatients) unsubscribeAdminPatients();
+            setCloudIndicator('Carregando todos...', true);
+            unsubscribeAdminPatients = onSnapshot(
+                collection(db, 'artifacts', appId, 'public', 'data', 'patients_admin'),
                 (snapshot) => {
-                    patients = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    patients.sort((a, b) => (b.ultimaConsulta || '').localeCompare(a.ultimaConsulta || ''));
-                    if (patients.length > 0 && !patients.some(p => p.id === activePatientId)) {
-                        activePatientId = patients[0].id;
-                    }
-                    setCloudIndicator('Nuvem ativa', true);
-                    refreshAdminPanelStats();
-                    renderCrmTable();
-                    if (!document.getElementById('view-record').classList.contains('hidden')) {
-                        renderActivePatient();
+                    const all = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    all.sort((a, b) => (b.ultimaConsulta || '').localeCompare(a.ultimaConsulta || ''));
+                    if (adminUnlocked) {
+                        patients = all;
+                        if (patients.length > 0 && !patients.some(p => p.id === activePatientId)) {
+                            activePatientId = patients[0].id;
+                        }
+                        setCloudIndicator(`Admin: ${patients.length} paciente(s)`, true);
+                        refreshAdminPanelStats();
+                        renderCrmTable();
                     }
                 },
                 (err) => {
-                    console.error('Erro ao sincronizar pacientes:', err);
+                    console.error('Erro ao carregar pacientes no Admin:', err);
                     setCloudIndicator('Erro na nuvem', false);
-                    showToast('Erro de permissão no banco de dados.');
                 }
             );
         }
@@ -875,8 +814,17 @@
         async function savePatientToCloud(patientObj, notify = false) {
             if (!currentAccount?.uid || !db || !patientObj?.id) return;
             try {
-                const ref = doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', patientObj.id);
-                await setDoc(ref, patientObj, { merge: true });
+                const payload = {
+                    ...patientObj,
+                    ownerUid: currentAccount.uid,
+                    ownerName: patientObj.ownerName || currentAccount.user || 'Nutricionista',
+                    ownerEmail: patientObj.ownerEmail || currentAccount.email || ''
+                };
+                const userRef = doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', patientObj.id);
+                await setDoc(userRef, payload, { merge: true });
+                // Espelho para o Painel do Administrador acompanhar todas as contas
+                const adminRef = doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${patientObj.id}`);
+                await setDoc(adminRef, payload, { merge: true });
                 if (notify) showToast('Dados salvos na nuvem!');
             } catch (err) {
                 console.error('Erro ao salvar paciente:', err);
@@ -1158,6 +1106,7 @@
             if (activePatientId === id) activePatientId = patients[0]?.id || null;
             if (currentAccount?.uid && db) {
                 await deleteDoc(doc(db, 'artifacts', appId, 'users', currentAccount.uid, 'patients', id)).catch(() => {});
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'patients_admin', `${currentAccount.uid}_${id}`)).catch(() => {});
             }
             renderCrmTable();
         };
