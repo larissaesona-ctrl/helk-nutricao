@@ -479,6 +479,14 @@
                                 <textarea id="p-obs" rows="3" oninput="updateField('obs', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white"></textarea>
                             </div>
                         </div>
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#6f8a6f]/15">
+                            <button type="button" onclick="openMainView('crm')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">
+                                Voltar p/ Lista
+                            </button>
+                            <button type="button" onclick="saveCurrentAccountData(true)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4f6b52] to-[#68856b] text-white text-xs font-semibold shadow-sm hover:opacity-95 transition flex items-center gap-2">
+                                <i class="fa-solid fa-user-check"></i> Salvar / Criar Paciente
+                            </button>
+                        </div>
                     </div>
                 </section>
 
