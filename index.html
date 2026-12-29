@@ -597,7 +597,9 @@
                                 <label class="block font-semibold text-slate-600 mb-1">Método de Ajuste</label>
                                 <select id="calc-method" onchange="recalcAll()" class="w-full px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
                                     <option value="venta" selected>Método VENTA (7.700 kcal/kg)</option>
-                                    <option value="fixo">Déficit / Superávit Fixo (kcal)</option>
+                                    <option value="fixo">Déficit/Superávit Fixo (kcal)</option>
+                                    <option value="percent">% sobre o GET</option>
+                                    <option value="bolso">Regra de Bolso (kcal/kg)</option>
                                 </select>
                             </div>
                         </div>
@@ -616,8 +618,20 @@
 
                         <!-- Linha de Déficit Fixo (aparece se selecionar Método Fixo) -->
                         <div id="fixo-fields" class="hidden">
-                            <label class="block font-semibold text-slate-600 mb-1">Déficit / Superávit Fixo (kcal/dia)</label>
+                            <label class="block font-semibold text-slate-600 mb-1">Déficit diário (kcal)</label>
                             <input id="calc-deficit" type="number" value="500" oninput="recalcAll()" class="w-full md:w-1/2 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                        </div>
+
+                        <!-- Linha de % sobre o GET -->
+                        <div id="percent-fields" class="hidden">
+                            <label class="block font-semibold text-slate-600 mb-1">Percentual sobre GET (%)</label>
+                            <input id="calc-percent" type="number" step="1" value="20" oninput="recalcAll()" class="w-full md:w-1/2 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                        </div>
+
+                        <!-- Linha da Regra de Bolso (kcal/kg) -->
+                        <div id="bolso-fields" class="hidden">
+                            <label class="block font-semibold text-slate-600 mb-1">kcal por kg de peso</label>
+                            <input id="calc-bolso-kcal" type="number" step="1" value="25" oninput="recalcAll()" class="w-full md:w-1/2 px-3 py-2.5 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
                         </div>
 
                         <!-- IMC Alvo Clínico -->
@@ -641,19 +655,24 @@
                             <div class="p-3 rounded-xl bg-[#f4f7f3]">
                                 <label class="font-semibold text-slate-600 block mb-1">CHO (%)</label>
                                 <input id="macro-cho" type="number" value="50" oninput="recalcAll()" class="w-full px-2 py-1 rounded border border-[#6f8a6f]/25 bg-white mb-1">
-                                <strong id="res-cho-g" class="text-[#2b3e2f]">0 g</strong>
+                                <strong id="res-cho-g" class="text-[#2b3e2f]">0.00 g</strong>
                             </div>
                             <div class="p-3 rounded-xl bg-[#f4f7f3]">
                                 <label class="font-semibold text-slate-600 block mb-1">PTN (%)</label>
                                 <input id="macro-ptn" type="number" value="20" oninput="recalcAll()" class="w-full px-2 py-1 rounded border border-[#6f8a6f]/25 bg-white mb-1">
-                                <strong id="res-ptn-g" class="text-[#2b3e2f]">0 g</strong>
+                                <strong id="res-ptn-g" class="text-[#2b3e2f]">0.00 g</strong>
                             </div>
                             <div class="p-3 rounded-xl bg-[#f4f7f3]">
                                 <label class="font-semibold text-slate-600 block mb-1">LIP (%)</label>
                                 <input id="macro-lip" type="number" value="30" oninput="recalcAll()" class="w-full px-2 py-1 rounded border border-[#6f8a6f]/25 bg-white mb-1">
-                                <strong id="res-lip-g" class="text-[#2b3e2f]">0 g</strong>
+                                <strong id="res-lip-g" class="text-[#2b3e2f]">0.00 g</strong>
                             </div>
                         </div>
+                        <ul class="text-xs text-slate-700 space-y-1 pt-2 border-t border-[#6f8a6f]/15">
+                            <li>• Carboidratos: <strong id="list-cho-g" class="text-[#2b3e2f]">0,00 g</strong></li>
+                            <li>• Proteínas: <strong id="list-ptn-g" class="text-[#2b3e2f]">0,00 g</strong></li>
+                            <li>• Lipídios: <strong id="list-lip-g" class="text-[#2b3e2f]">0,00 g</strong></li>
+                        </ul>
                     </div>
                 </section>
 
@@ -1378,6 +1397,8 @@
             // Mostra ou esconde campos conforme o Método de Ajuste
             document.getElementById('venta-fields')?.classList.toggle('hidden', method !== 'venta');
             document.getElementById('fixo-fields')?.classList.toggle('hidden', method !== 'fixo');
+            document.getElementById('percent-fields')?.classList.toggle('hidden', method !== 'percent');
+            document.getElementById('bolso-fields')?.classList.toggle('hidden', method !== 'bolso');
 
             // Cálculo do GET de acordo com a equação selecionada
             let getBase = 0;
@@ -1415,17 +1436,26 @@
 
             const get = Math.max(0, getBase * (1 + eta));
 
-            // Déficit pelo Método VENTA (7.700 kcal/kg) ou Fixo
+            // Cálculo do Déficit e do VET conforme o Método de Ajuste
             let deficit = 0;
+            let vet = get;
             if (method === 'venta') {
                 const metaKg = parseFloat(document.getElementById('calc-meta-kg')?.value) || 0;
                 const periodoDias = Math.max(1, parseFloat(document.getElementById('calc-periodo-dias')?.value) || 30);
                 deficit = (metaKg * 7700) / periodoDias;
-            } else {
+                vet = Math.max(800, get - deficit);
+            } else if (method === 'fixo') {
                 deficit = parseFloat(document.getElementById('calc-deficit')?.value) || 0;
+                vet = Math.max(800, get - deficit);
+            } else if (method === 'percent') {
+                const pct = parseFloat(document.getElementById('calc-percent')?.value) || 0;
+                deficit = get * (pct / 100);
+                vet = Math.max(800, get - deficit);
+            } else if (method === 'bolso') {
+                const kcalKg = parseFloat(document.getElementById('calc-bolso-kcal')?.value) || 25;
+                vet = Math.max(800, peso * kcalKg);
+                deficit = get - vet;
             }
-
-            const vet = Math.max(800, get - deficit);
 
             document.getElementById('res-get').innerText = Math.round(get);
             document.getElementById('res-deficit').innerText = Math.round(deficit);
@@ -1436,9 +1466,19 @@
             const choP = parseFloat(document.getElementById('macro-cho')?.value) || 50;
             const ptnP = parseFloat(document.getElementById('macro-ptn')?.value) || 20;
             const lipP = parseFloat(document.getElementById('macro-lip')?.value) || 30;
-            document.getElementById('res-cho-g').innerText = `${((vet * choP / 100) / 4).toFixed(1)} g`;
-            document.getElementById('res-ptn-g').innerText = `${((vet * ptnP / 100) / 4).toFixed(1)} g`;
-            document.getElementById('res-lip-g').innerText = `${((vet * lipP / 100) / 9).toFixed(1)} g`;
+            const choG = (vet * choP / 100) / 4;
+            const ptnG = (vet * ptnP / 100) / 4;
+            const lipG = (vet * lipP / 100) / 9;
+
+            document.getElementById('res-cho-g').innerText = `${choG.toFixed(2)} g`;
+            document.getElementById('res-ptn-g').innerText = `${ptnG.toFixed(2)} g`;
+            document.getElementById('res-lip-g').innerText = `${lipG.toFixed(2)} g`;
+            const lCho = document.getElementById('list-cho-g');
+            const lPtn = document.getElementById('list-ptn-g');
+            const lLip = document.getElementById('list-lip-g');
+            if (lCho) lCho.innerText = `${choG.toFixed(2).replace('.', ',')} g`;
+            if (lPtn) lPtn.innerText = `${ptnG.toFixed(2).replace('.', ',')} g`;
+            if (lLip) lLip.innerText = `${lipG.toFixed(2).replace('.', ',')} g`;
 
             const targetImc = parseFloat(document.getElementById('target-imc')?.value) || 24;
             const pesoAlvo = targetImc * altM * altM;
