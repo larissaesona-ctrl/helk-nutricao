@@ -248,6 +248,8 @@
                         <button type="button" onclick="openMainView('crm')" class="px-3.5 py-2 rounded-xl bg-[#4f6b52] text-white text-xs font-semibold hover:opacity-95">Voltar ao CRM</button>
                     </div>
                 </div>
+            </div>
+        </div>
 
         <!-- ==================== VIEW 4: AGENDA DE RETORNOS ==================== -->
         <div id="view-retornos" class="hidden flex-1 p-4 lg:p-6 max-w-5xl mx-auto w-full space-y-5">
@@ -1647,6 +1649,96 @@
             const meal = document.getElementById('rec-meal').value;
             const food = document.getElementById('rec-food').value.trim();
             const qty = document.getElementById('rec-qty').value.trim();
+            if (!food) return;
+            p.recall = p.recall || [];
+            p.recall.push({ meal, food, qty });
+            document.getElementById('rec-food').value = '';
+            document.getElementById('rec-qty').value = '';
+            savePatientToCloud(p, false);
+            renderRecall();
+        };
+
+        window.renderRecall = function() {
+            const p = getPatient(); if (!p) return;
+            const listEl = document.getElementById('recall-list');
+            if (!listEl) return;
+            listEl.innerHTML = (p.recall || []).map((r, i) => `
+                <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
+                    <div><strong class="text-[#2b3e2f]">${r.meal}:</strong> ${r.food} <span class="text-slate-400">(${r.qty || '—'})</span></div>
+                    <button type="button" onclick="getPatient().recall.splice(${i},1);saveCurrentAccountData(false);renderRecall();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('') || '<p class="text-slate-400">Nenhum item no recordatório ainda.</p>';
+        };
+
+        window.setCrmFilter = function(filter) {
+            currentCrmFilter = filter || 'todos';
+            const titles = {
+                todos: 'Todos os pacientes',
+                em_andamento: 'Em acompanhamento',
+                especiais: 'Gestantes / Lactantes',
+                restricoes: 'Com restrições'
+            };
+            const titleEl = document.getElementById('crm-view-title');
+            if (titleEl) titleEl.innerText = titles[currentCrmFilter] || 'Todos os pacientes';
+            document.querySelectorAll('.crm-filter-btn').forEach(btn => {
+                btn.className = 'crm-filter-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-[#f4f7f3] flex justify-between items-center';
+            });
+            const activeBtn = document.getElementById(`crm-filter-${currentCrmFilter}`);
+            if (activeBtn) activeBtn.className = 'crm-filter-btn w-full text-left px-3 py-2 rounded-lg bg-[#e7efe4] text-[#2b3e2f] font-semibold flex justify-between items-center';
+            renderCrmTable();
+        };
+
+        window.renderCrmTable = function() {
+            const tbody = document.getElementById('crm-table-body');
+            if (!tbody) return;
+            const search = (document.getElementById('crm-search')?.value || '').trim().toLowerCase();
+
+            const countTodos = patients.length;
+            const countEspeciais = patients.filter(p => p.condicao === 'gestante' || p.condicao === 'lactante').length;
+            const countRestricoes = patients.filter(p => (p.restricoes || '').trim().length > 0).length;
+            const setCount = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = String(v); };
+            setCount('crm-count-todos', countTodos);
+            setCount('crm-count-em_andamento', countTodos);
+            setCount('crm-count-especiais', countEspeciais);
+            setCount('crm-count-restricoes', countRestricoes);
+
+            const filtered = patients.filter(p => {
+                if (currentCrmFilter === 'especiais' && p.condicao !== 'gestante' && p.condicao !== 'lactante') return false;
+                if (currentCrmFilter === 'restricoes' && !(p.restricoes || '').trim()) return false;
+                if (search && !(p.nome || '').toLowerCase().includes(search) && !(p.objetivo || '').toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            const totalLabel = document.getElementById('crm-total-label');
+            if (totalLabel) totalLabel.innerText = `${filtered.length} paciente${filtered.length === 1 ? '' : 's'}`;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhum paciente encontrado.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const peso = parseFloat(p.peso) || 0;
+                const altM = (parseFloat(p.altura) || 0) / 100;
+                const imc = altM > 0 ? peso / (altM * altM) : 0;
+                const dataBr = p.ultimaConsulta ? p.ultimaConsulta.split('-').reverse().join('/') : '—';
+                const tag = p.condicao === 'gestante' ? 'Gestante' : p.condicao === 'lactante' ? 'Lactante' : (p.objetivo || 'Padrão');
+                return `
+                    <tr class="hover:bg-[#f7faf6] transition">
+                        <td class="py-3 px-4 font-semibold text-[#243026]">${p.nome || 'Sem nome'}</td>
+                        <td class="py-3 px-4 text-slate-500">${dataBr}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-[#eef3ec] text-[#3d5642] text-[11px] font-semibold">${tag}</span></td>
+                        <td class="py-3 px-4">${peso.toFixed(1)} kg • <strong>IMC ${imc.toFixed(2)}</strong></td>
+                        <td class="py-3 px-4 text-slate-500">${p.retornoData ? 'Retorno: ' + p.retornoData.split('-').reverse().join('/') : 'Em acompanhamento'}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="openPatientRecord('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#4f6b52] text-white text-[11px] font-semibold hover:opacity-95">Abrir</button>
+                            <button type="button" onclick="deletePatient('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-semibold hover:bg-rose-100"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
         window.toggleUnitMeasureUI = function() {
             const type = document.getElementById('diet-unit-type')?.value || 'gramas';
             document.getElementById('diet-caseira-tipo')?.classList.toggle('hidden', type !== 'caseira');
