@@ -199,6 +199,9 @@
                 <button type="button" onclick="openMainView('crm')" id="top-nav-crm" class="h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white">
                     <i class="fa-solid fa-users"></i> Pacientes (CRM)
                 </button>
+                <button type="button" onclick="openMainView('retornos')" id="top-nav-retornos" class="h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition">
+                    <i class="fa-regular fa-calendar-check"></i> Retornos
+                </button>
                 <button type="button" onclick="openMainView('record')" id="top-nav-record" class="h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition">
                     <i class="fa-regular fa-id-card"></i> Prontuário
                 </button>
@@ -246,49 +249,20 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div class="p-4 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20">
-                        <span class="text-slate-500 block">Status da Nuvem</span>
-                        <strong id="admin-cloud-status" class="text-sm text-[#2b3e2f]">Verificando...</strong>
+        <!-- ==================== VIEW 4: AGENDA DE RETORNOS ==================== -->
+        <div id="view-retornos" class="hidden flex-1 p-4 lg:p-6 max-w-5xl mx-auto w-full space-y-5">
+            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#6f8a6f]/20 pb-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#e7efe4] text-[#2b3e2f]">Agenda</span>
+                        <h2 class="font-serif-title text-2xl font-semibold text-[#243026] mt-1">Retornos Agendados</h2>
+                        <p class="text-xs text-slate-500">Todos os pacientes com data e horário de próximo retorno marcados.</p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20">
-                        <span class="text-slate-500 block">Conta Atual</span>
-                        <strong id="admin-current-user" class="text-sm text-[#2b3e2f] truncate block">—</strong>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20">
-                        <span class="text-slate-500 block">Pacientes Carregados</span>
-                        <strong id="admin-patients-count" class="text-sm text-[#2b3e2f]">0</strong>
-                    </div>
+                    <button type="button" onclick="openMainView('crm')" class="px-3.5 py-2 rounded-xl bg-[#eef3ec] text-[#2b3e2f] text-xs font-semibold hover:bg-[#dce7d8] transition">
+                        Voltar ao CRM
+                    </button>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    <div class="p-4 rounded-2xl bg-white border border-[#6f8a6f]/20 space-y-2">
-                        <label class="font-bold text-[#2b3e2f] block">Nome da Marca / Clínica</label>
-                        <input id="admin-brand-input" type="text" placeholder="HelK - Nutrição"
-                            class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/30 bg-[#f9fbf8]">
-                        <button type="button" onclick="applyAdminBrand()" class="px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">Aplicar Marca</button>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-white border border-[#6f8a6f]/20 space-y-2">
-                        <label class="font-bold text-[#2b3e2f] block">Manutenção Rápida</label>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-[#eef3ec] text-[#2b3e2f] font-semibold hover:bg-[#dce7d8]">Exportar Backup JSON</button>
-                            <button type="button" onclick="testCloudSync()" class="px-3.5 py-2 rounded-xl bg-[#2b3e2f] text-white font-semibold hover:opacity-95">Testar Nuvem</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-white border border-[#6f8a6f]/20 space-y-3 text-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="font-bold text-[#2b3e2f] flex items-center gap-2">
-                            <i class="fa-solid fa-users-viewfinder text-[#4f6b52]"></i> Filtrar por Pessoa (Nutricionista)
-                        </label>
-                        <select id="admin-person-filter" onchange="renderAdminPatientsList()"
-                            class="px-3 py-2 rounded-xl border border-[#6f8a6f]/30 bg-[#f9fbf8] font-semibold text-[#2b3e2f]">
-                            <option value="TODOS">Todas as pessoas</option>
-                        </select>
-                    </div>
-                    <div id="admin-patients-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
-                </div>
+                <div id="retornos-list" class="space-y-2.5 text-xs"></div>
             </div>
         </div>
 
@@ -457,6 +431,14 @@
                             <div>
                                 <label class="block font-semibold text-slate-600 mb-1">Data da Consulta</label>
                                 <input id="p-data" type="date" onchange="updateField('ultimaConsulta', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-[#4f6b52] mb-1">Próximo Retorno (Data)</label>
+                                <input id="p-retorno-data" type="date" onchange="updateField('retornoData', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#4f6b52]/40 bg-[#f4f7f3]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-[#4f6b52] mb-1">Horário do Retorno</label>
+                                <input id="p-retorno-hora" type="time" onchange="updateField('retornoHora', this.value)" class="w-full px-3 py-2 rounded-xl border border-[#4f6b52]/40 bg-[#f4f7f3]">
                             </div>
                             <div>
                                 <label class="block font-semibold text-slate-600 mb-1">Peso Atual (kg)</label>
@@ -729,8 +711,8 @@
                         <h3 class="text-sm font-bold text-[#4f6b52] uppercase tracking-wide flex items-center gap-2">
                             <i class="fa-solid fa-utensils"></i> Montar Plano Alimentar (com 3 substituições automáticas)
                         </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs no-print">
-                            <select id="diet-meal" class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-2 text-xs no-print">
+                            <select id="diet-meal" class="md:col-span-2 px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
                                 <option>Desjejum</option>
                                 <option>Café da Manhã</option>
                                 <option>Lanche da Manhã</option>
@@ -739,7 +721,7 @@
                                 <option>Jantar</option>
                                 <option>Ceia</option>
                             </select>
-                            <input id="diet-item" type="text" list="taco-suggestions" oninput="onDietFoodInput(this.value)" placeholder="Ex.: Pão francês (50g), Lentilha 150g..." class="px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <input id="diet-item" type="text" list="taco-suggestions" oninput="onDietFoodInput(this.value)" placeholder="Ex.: Pão de forma integral, Lentilha..." class="md:col-span-3 px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
                             <datalist id="taco-suggestions">
                                 <option value="Pão francês (50g)">
                                 <option value="Pão de forma integral (50g)">
@@ -783,9 +765,25 @@
                                 <option value="Chia (15g)">
                                 <option value="Linhaça (15g)">
                             </datalist>
-                            <div class="flex gap-2">
-                                <input id="diet-kcal" type="number" placeholder="kcal" class="w-20 px-3 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
-                                <button type="button" onclick="addDietItem()" class="flex-1 px-4 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95">+ Incluir</button>
+                            <select id="diet-unit-type" onchange="toggleUnitMeasureUI()" class="md:col-span-2 px-2.5 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white font-medium">
+                                <option value="gramas">Gramas / ml</option>
+                                <option value="caseira">Medida caseira</option>
+                            </select>
+                            <select id="diet-caseira-tipo" class="hidden md:col-span-2 px-2.5 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <option value="fatia(s)">Fatia(s)</option>
+                                <option value="colher(es) de sopa">Colher de sopa</option>
+                                <option value="colher(es) de sobremesa">Colher de sobremesa</option>
+                                <option value="colher(es) de servir">Colher de servir</option>
+                                <option value="colher(es) de chá">Colher de chá</option>
+                                <option value="concha(s)">Concha(s)</option>
+                                <option value="xícara(s)">Xícara(s)</option>
+                                <option value="unidade(s)">Unidade(s)</option>
+                                <option value="copo(s)">Copo(s)</option>
+                            </select>
+                            <input id="diet-qty" type="number" step="0.5" min="0.5" value="" placeholder="Qtd" class="md:col-span-1 px-2.5 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                            <div class="md:col-span-2 flex gap-1.5">
+                                <input id="diet-kcal" type="number" placeholder="kcal" class="w-16 px-2 py-2 rounded-xl border border-[#6f8a6f]/25 bg-white">
+                                <button type="button" onclick="addDietItem()" class="flex-1 px-3 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-95 whitespace-nowrap">+ Incluir</button>
                             </div>
                         </div>
 
@@ -1315,96 +1313,55 @@
             }
             const isCrm = view === 'crm';
             const isAdmin = view === 'admin';
+            const isRetornos = view === 'retornos';
             document.getElementById('view-crm').classList.toggle('hidden', !isCrm);
-            document.getElementById('view-record').classList.toggle('hidden', isCrm || isAdmin);
+            document.getElementById('view-record').classList.toggle('hidden', isCrm || isAdmin || isRetornos);
             document.getElementById('view-admin').classList.toggle('hidden', !isAdmin);
+            document.getElementById('view-retornos')?.classList.toggle('hidden', !isRetornos);
             document.getElementById('top-nav-crm').className = isCrm
                 ? 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white'
                 : 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition';
-            document.getElementById('top-nav-record').className = (!isCrm && !isAdmin)
+            const navRet = document.getElementById('top-nav-retornos');
+            if (navRet) navRet.className = isRetornos
+                ? 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white'
+                : 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition';
+            document.getElementById('top-nav-record').className = (!isCrm && !isAdmin && !isRetornos)
                 ? 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-[#dce7d8] font-semibold text-white'
                 : 'h-full px-3.5 flex items-center gap-1.5 border-b-2 border-transparent text-[#dce7d8]/80 hover:text-white transition';
             if (isAdmin) refreshAdminPanelStats();
+            else if (isRetornos) renderRetornosView();
             else if (isCrm) renderCrmTable();
             else renderActivePatient();
         };
 
-        window.setCrmFilter = function(filter) {
-            currentCrmFilter = filter;
-            const titles = {
-                todos: 'Todos os pacientes',
-                em_andamento: 'Em acompanhamento',
-                especiais: 'Gestantes / Lactantes',
-                restricoes: 'Com restrições'
-            };
-            document.querySelectorAll('.crm-filter-btn').forEach(btn => {
-                btn.className = 'crm-filter-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-[#f4f7f3] flex justify-between items-center';
-            });
-            const activeBtn = document.getElementById(`crm-filter-${filter}`);
-            if (activeBtn) {
-                activeBtn.className = 'crm-filter-btn w-full text-left px-3 py-2 rounded-lg bg-[#e7efe4] text-[#2b3e2f] font-semibold flex justify-between items-center';
-            }
-            document.getElementById('crm-view-title').innerText = titles[filter] || 'Pacientes';
-            renderCrmTable();
-        };
-
-        window.renderCrmTable = function() {
-            const q = (document.getElementById('crm-search')?.value || '').toLowerCase().trim();
-            document.getElementById('crm-count-todos').innerText = patients.length;
-            document.getElementById('crm-count-em_andamento').innerText = patients.filter(p => (p.objetivo || '').length > 0).length;
-            document.getElementById('crm-count-especiais').innerText = patients.filter(p => p.condicao === 'gestante' || p.condicao === 'lactante').length;
-            document.getElementById('crm-count-restricoes').innerText = patients.filter(p => (p.restricoes || '').trim().length > 0).length;
-
-            let list = patients.filter(p => {
-                if (currentCrmFilter === 'especiais' && p.condicao !== 'gestante' && p.condicao !== 'lactante') return false;
-                if (currentCrmFilter === 'restricoes' && !(p.restricoes || '').trim()) return false;
-                if (q && !(p.nome || '').toLowerCase().includes(q) && !(p.objetivo || '').toLowerCase().includes(q)) return false;
-                return true;
-            });
-
-            document.getElementById('crm-total-label').innerText = `${list.length} paciente(s)`;
-            const tbody = document.getElementById('crm-table-body');
-            if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Nenhum paciente encontrado nesta conta. Clique em <strong>+ Novo Paciente</strong> para começar.</td></tr>`;
+        window.renderRetornosView = function() {
+            const box = document.getElementById('retornos-list');
+            if (!box) return;
+            const list = patients
+                .filter(p => (p.retornoData || '').trim().length > 0)
+                .sort((a, b) => `${a.retornoData} ${a.retornoHora || '99:99'}`.localeCompare(`${b.retornoData} ${b.retornoHora || '99:99'}`));
+            if (!list.length) {
+                box.innerHTML = `<p class="text-slate-400 text-center py-8">Nenhum retorno agendado ainda. Abra um paciente e preencha o campo <strong>Próximo Retorno</strong> na Aba 1.</p>`;
                 return;
             }
-
-            tbody.innerHTML = list.map(p => {
-                const hM = (p.altura || 170) / 100;
-                const imc = p.peso ? (p.peso / (hM * hM)).toFixed(1) : '0.0';
-                const initials = (p.nome || 'P').split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
-                const dateDisplay = p.ultimaConsulta ? p.ultimaConsulta.split('-').reverse().join('/') : '—';
-                const progress = Math.min(100, Math.max(20, Math.round(100 - Math.abs(parseFloat(imc) - 24) * 4)));
+            box.innerHTML = list.map(p => {
+                const dateBr = p.retornoData.split('-').reverse().join('/');
                 return `
-                    <tr class="hover:bg-[#f7f9f5] transition">
-                        <td class="py-3 px-4">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-full bg-[#e7efe4] text-[#2b3e2f] font-bold flex items-center justify-center text-[11px] shrink-0">${initials}</div>
-                                <div>
-                                    <div class="font-semibold text-[#243026]">${p.nome}</div>
-                                    <div class="text-[10px] text-slate-500">${p.idade || 0} anos • ${p.sexo === 'F' ? 'Fem.' : 'Masc.'}</div>
-                                </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#f4f7f3] border border-[#6f8a6f]/20">
+                        <div class="flex items-center gap-3">
+                            <div class="px-3 py-2 rounded-xl bg-[#2b3e2f] text-white text-center min-w-[92px]">
+                                <div class="font-bold text-xs">${dateBr}</div>
+                                <div class="text-[10px] text-emerald-200">${p.retornoHora || 'Horário a definir'}</div>
                             </div>
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">${dateDisplay}</td>
-                        <td class="py-3 px-4">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#e7efe4] text-[#2b3e2f]">${p.objetivo || 'Acompanhamento'}</span>
-                            ${p.restricoes ? `<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">${p.restricoes}</span>` : ''}
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="font-semibold text-[#243026]">${(p.peso || 0).toFixed(1)} kg</div>
-                            <div class="text-[10px] text-slate-500">IMC ${imc}</div>
-                        </td>
-                        <td class="py-3 px-4 w-36">
-                            <div class="w-full h-2 bg-[#e7efe4] rounded-full overflow-hidden">
-                                <div class="h-full bg-[#4f6b52] rounded-full" style="width:${progress}%"></div>
+                            <div>
+                                <strong class="text-sm text-[#243026] block">${p.nome || 'Paciente'}</strong>
+                                <span class="text-[11px] text-slate-500">${p.objetivo || 'Acompanhamento'} • ${(p.peso || 0).toFixed(1)} kg</span>
                             </div>
-                        </td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap">
-                            <button type="button" onclick="openPatientRecord('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#4f6b52] text-white font-semibold hover:opacity-90 mr-1">Abrir</button>
-                            <button type="button" onclick="deletePatient('${p.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
+                        </div>
+                        <button type="button" onclick="openPatientRecord('${p.id}')" class="px-3.5 py-2 rounded-xl bg-[#4f6b52] text-white font-semibold hover:opacity-90">
+                            Abrir Prontuário
+                        </button>
+                    </div>
                 `;
             }).join('');
         };
@@ -1471,6 +1428,10 @@
             document.getElementById('p-peso').value = p.peso || 0;
             document.getElementById('p-altura').value = p.altura || 0;
             document.getElementById('p-data').value = p.ultimaConsulta || '';
+            const retDataEl = document.getElementById('p-retorno-data');
+            const retHoraEl = document.getElementById('p-retorno-hora');
+            if (retDataEl) retDataEl.value = p.retornoData || '';
+            if (retHoraEl) retHoraEl.value = p.retornoHora || '';
             document.getElementById('p-objetivo').value = p.objetivo || '';
             document.getElementById('p-restricoes').value = p.restricoes || '';
             document.getElementById('p-obs').value = p.obs || '';
@@ -1686,28 +1647,26 @@
             const meal = document.getElementById('rec-meal').value;
             const food = document.getElementById('rec-food').value.trim();
             const qty = document.getElementById('rec-qty').value.trim();
-            if (!food) return;
-            p.recall = p.recall || []; p.recall.push({ meal, food, qty });
-            document.getElementById('rec-food').value = '';
-            document.getElementById('rec-qty').value = '';
-            savePatientToCloud(p, false); renderRecall();
-        };
-        window.renderRecall = function() {
-            const p = getPatient(); if (!p) return;
-            document.getElementById('recall-list').innerHTML = (p.recall || []).map((r, i) => `
-                <div class="flex justify-between items-center p-2.5 rounded-xl bg-[#f4f7f3] border border-[#6f8a6f]/15">
-                    <div><strong>${r.meal}</strong> — ${r.food} (${r.qty || '—'})</div>
-                    <button type="button" onclick="getPatient().recall.splice(${i},1);saveCurrentAccountData(false);renderRecall();" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
-                </div>
-            `).join('');
+        window.toggleUnitMeasureUI = function() {
+            const type = document.getElementById('diet-unit-type')?.value || 'gramas';
+            document.getElementById('diet-caseira-tipo')?.classList.toggle('hidden', type !== 'caseira');
         };
 
         window.addDietItem = function() {
             const p = getPatient(); if (!p) return;
             const meal = document.getElementById('diet-meal').value;
-            const item = document.getElementById('diet-item').value.trim();
+            let item = document.getElementById('diet-item').value.trim();
             const kcal = parseFloat(document.getElementById('diet-kcal').value) || 0;
             if (!item) return;
+
+            const unitType = document.getElementById('diet-unit-type')?.value || 'gramas';
+            const qtyVal = (document.getElementById('diet-qty')?.value || '').trim();
+            const caseiraTipo = document.getElementById('diet-caseira-tipo')?.value || 'unidade(s)';
+            if (unitType === 'caseira' && qtyVal) {
+                item = `${item} — ${qtyVal} ${caseiraTipo}`;
+            } else if (unitType === 'gramas' && qtyVal && !/(\d+)\s*(g|gr|ml)\b/i.test(item)) {
+                item = `${item} (${qtyVal}g)`;
+            }
 
             const tacoInfo = findTacoData(item);
             p.diet = p.diet || [];
@@ -1720,6 +1679,8 @@
                 isRecipe: false
             });
             document.getElementById('diet-item').value = '';
+            const qtyEl = document.getElementById('diet-qty');
+            if (qtyEl) qtyEl.value = '';
             savePatientToCloud(p, false);
             renderDiet();
         };
